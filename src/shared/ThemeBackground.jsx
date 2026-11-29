@@ -24,7 +24,7 @@ const BACKGROUNDS = {
 
   gold: {
     default: '/backgrounds/ma.webp',
-    route: '/backgrounds/PUT-GOLD-3D-ANIME-IMAGE-HERE.webp',
+    route: '/backgrounds/diego.webp',
   },
 
   jade: {

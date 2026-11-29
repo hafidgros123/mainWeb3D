@@ -16,6 +16,7 @@ const ThreeDModelPage = lazy(() => import('./pages/3d envir/ThreeDModelPage'))
 const AnimeUpdatesPage = lazy(() => import('./pages/anime/AnimeUpdatesPage'))
 const AnimeInfoPage = lazy(() => import('./pages/anime/AnimeInfoPage'))
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage'))
+const ModsPage = lazy(() => import('./pages/mods/ModsPage'))
 const VideoPage = lazy(() => import('./pages/videoPage/VideoPage'))
 
 function AppContent() {
@@ -69,6 +70,7 @@ function AppContent() {
             <Route path="/anime" element={<ErrorBoundary><AnimeUpdatesPage /></ErrorBoundary>} />
             <Route path="/anime/:id" element={<ErrorBoundary><AnimeInfoPage /></ErrorBoundary>} />
             <Route path="/profile" element={<ErrorBoundary><ProfilePage /></ErrorBoundary>} />
+            <Route path="/mods" element={<ErrorBoundary><ModsPage /></ErrorBoundary>} />
             <Route path="*" element={<ErrorBoundary><MainPage /></ErrorBoundary>} />
           </Routes>
         </Suspense>

@@ -184,14 +184,9 @@ function MenuScreen() {
           >
             View my fine tuned model
           </a>
-          <a
-            className="project-link project-link--secondary"
-            href="https://huggingface.co/puckiest"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Link className="project-link project-link--secondary" to="/mods">
             View my mods list (with recomandations too)
-          </a>
+          </Link>
         </div>
     
         <DiceGamble />
