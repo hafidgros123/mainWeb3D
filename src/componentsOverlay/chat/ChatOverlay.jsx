@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
-import { selectSecretThemeUnlocked, useProgression } from '../../store/progressionStore'
+import { useProgression } from '../../store/progressionStore'
 import ChatBubbleButton from './ChatBubbleButton'
 import ChatWindow from './ChatWindow'
+import ChatHanger from './ChatHanger'
 import SignIn from '../sign/SignIn'
 import SignInSuccessPopup from '../signinSuccess/SignInSuccessPopup'
 import { supabase } from '../../lib/supabaseClient'
@@ -20,7 +21,6 @@ function ChatOverlay({ theme, onThemeChange }) {
   const [isOpen, setIsOpen] = useState(false)
   const [showSignInSuccess, setShowSignInSuccess] = useState(false)
   const [successMusic, setSuccessMusic] = useState({ playing: false, stop: null, keepVisibleFor: 0 })
-  const secretThemeUnlocked = useProgression(selectSecretThemeUnlocked)
   const unlockSecretTheme = useProgression((state) => state.unlockSecretTheme)
   const [isSignInOpen, setIsSignInOpen] = useState(false)
   const [profile, setProfile] = useState(null)
@@ -207,19 +207,15 @@ function ChatOverlay({ theme, onThemeChange }) {
             <button className="chat-theme-swatch" type="button" data-theme="jade" aria-label="Jade background" aria-pressed={theme === 'jade'} onClick={() => onThemeChange('jade')} />
             <button className="chat-theme-swatch" type="button" data-theme="jaws" aria-label="Jaws background" aria-pressed={theme === 'jaws'} onClick={() => onThemeChange('jaws')} />
             <button
-              className={`chat-theme-swatch chat-theme-swatch--secret${secretThemeUnlocked ? '' : ' is-locked'}`}
+              className="chat-theme-swatch chat-theme-swatch--secret"
               type="button"
               data-theme="secret"
-              aria-label={secretThemeUnlocked ? 'Secret background' : 'Secret background locked. Finish all three games to unlock.'}
+              aria-label="Secret background"
               aria-pressed={theme === 'secret'}
-              disabled={!secretThemeUnlocked}
-              title={secretThemeUnlocked ? 'Secret background' : 'Finish all three games to unlock the secret theme'}
+              title="Secret background"
               onClick={() => onThemeChange('secret')}
             />
           </div>
-          {!secretThemeUnlocked && (
-            <span className="chat-theme-lock-hint">Finish all three games to unlock the secret theme</span>
-          )}
         </div>
         {isOpen ? (
           <ChatWindow
@@ -231,6 +227,7 @@ function ChatOverlay({ theme, onThemeChange }) {
         ) : (
           <ChatBubbleButton onOpen={() => setIsOpen(true)} />
         )}
+        <ChatHanger isOpen={isOpen} src="/hang/ellen-joe-zeless-zone-zero.gif" />
       </aside>
     </>
   )

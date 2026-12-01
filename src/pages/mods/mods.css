@@ -107,6 +107,9 @@
   text-align: center;
 }
 
+/* the list column: the hanger picture lies on its top-right edge */
+.mod-list-col { position: relative; min-width: 0; }
+
 /* ---------- the list: slim rows with a tiny gap between them ---------- */
 .mod-list {
   display: grid;

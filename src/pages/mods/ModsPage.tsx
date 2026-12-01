@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MODS, MOD_SOURCES, type Mod, type ModSource } from '../../modsData/modList'
+import Hanger from '../../shared/Hanger'
 import './mods.css'
 
 type Filter = 'all' | ModSource
@@ -63,6 +64,8 @@ function ModsPage() {
         <p className="mods-empty">No mods in this list yet.</p>
       ) : (
         <div className="mods-layout">
+          <div className="mod-list-col">
+          <Hanger className="hanger--list" src="/hang/ellen-joe.gif" />
           <ul className="mod-list">
             {shown.map((mod) => (
               <li key={mod.id}>
@@ -91,6 +94,7 @@ function ModsPage() {
               </li>
             ))}
           </ul>
+          </div>
 
           <aside className="mod-preview" aria-hidden="true" data-source={active.source}>
             <div className="mod-preview-card">

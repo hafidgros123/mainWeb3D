@@ -76,6 +76,26 @@
   transform: rotate(-4deg);
 }
 
+/* ---------- the one at the chat: always on screen. Open = top-right of the chat window, closed = on top of the chat button.
+   Its exact position is measured in src/componentsOverlay/chat/ChatHanger.tsx ---------- */
+.hanger--chat {
+  --hanger-size: clamp(5.5rem, 8vw, 7rem);
+  top: auto;
+  left: auto;
+  z-index: 5;
+  transform: none;
+  visibility: hidden; /* shown once the position is known */
+}
+
+/* ---------- the one on the mods page: lying on the top-right edge of the list ---------- */
+.hanger--list {
+  --hanger-size: clamp(5.5rem, 10vw, 8rem);
+  top: 0;
+  left: auto;
+  right: clamp(0.5rem, 3vw, 2rem);
+  transform: translateY(calc(-87.5% + 0.4rem)); /* the picture's lower edge rests on the first row */
+}
+
 /* ---------- the one in the "test your luck" box: bottom-right corner, half over the edge ---------- */
 .hanger--corner {
   top: 85%;
