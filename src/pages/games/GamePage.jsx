@@ -114,7 +114,7 @@ function GamePage() {
   }, [currentId, completeGame])
 
   if (!game) {
-    return <TurnPlaceholder message="[WRITE FUNNY MESSAGE HERE: game was not found]" />
+    return <TurnPlaceholder message="That game was not found." />
   }
 
   return (

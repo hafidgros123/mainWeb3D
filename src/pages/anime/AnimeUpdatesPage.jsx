@@ -69,7 +69,7 @@ function AnimeUpdatesPage() {
         </h2>
 
         {data.status === 'loading' && (
-          <TurnPlaceholder message="[WRITE FUNNY MESSAGE HERE: favorites are loading]" />
+          <TurnPlaceholder message="Loading favorites..." />
         )}
         {data.status === 'ready' && favoriteAnime.length === 0 && (
           <p className="anime-note">Press the diamond on any anime to pin it here.</p>
@@ -107,12 +107,12 @@ function AnimeUpdatesPage() {
         </h2>
 
         {data.status === 'loading' && (
-          <TurnPlaceholder message="[WRITE FUNNY MESSAGE HERE: anime catalog is loading]" />
+          <TurnPlaceholder message="Loading anime..." />
         )}
 
         {data.status === 'error' && (
           <div role="alert">
-            <TurnPlaceholder message="[WRITE FUNNY MESSAGE HERE: anime catalog failed to load]" />
+            <TurnPlaceholder message="The anime catalog could not be loaded." />
             <button type="button" className="anime-button" onClick={() => setAttempt((value) => value + 1)}>
               Try again
             </button>

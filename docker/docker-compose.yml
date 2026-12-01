@@ -1,8 +1,9 @@
+# Docker Compose for local/VPS development
 services:
   api:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: docker/Dockerfile
       target: api
     environment:
       SUPABASE_URL: ${SUPABASE_URL:?Set SUPABASE_URL in .env.docker}
@@ -20,14 +21,17 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: docker/Dockerfile
       target: frontend
       args:
         VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?Set VITE_SUPABASE_URL in .env.docker}
         VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:?Set VITE_SUPABASE_PUBLISHABLE_KEY in .env.docker}
+    environment:
+      VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY}
     depends_on:
       api:
         condition: service_healthy
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "8080:3000"
