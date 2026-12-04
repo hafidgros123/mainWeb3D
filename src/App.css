@@ -507,6 +507,19 @@ button { cursor: pointer; }
   }
 }
 
+/* Page exit: <Link viewTransition> (see main.jsx) makes the browser snapshot the old page and cross-fade it into the new
+   one. Kept short so the existing route-enter animation above is what you mostly see. Browsers without View
+   Transitions just skip this and get the enter animation alone. */
+@supports (view-transition-name: none) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: ease-out;
+  }
+}
+
+/* (no reduced-motion switch-off for view transitions on purpose, see the exemption block near the end of this file) */
+
 .random-image-layer {
   position: fixed;
   inset: 0;
@@ -1432,6 +1445,37 @@ button { cursor: pointer; }
     animation-duration: 4s !important;
     animation-iteration-count: infinite !important;
   }
+}
+
+/* ---------- motion kept ON even when Windows "animation effects" are off ----------
+   The rule above switches every animation inside .app-shell off when the browser reports "reduce motion"
+   (only .feature-orbit is exempt). The owner has that Windows setting off but wants the new motion anyway:
+   page enter, rising sparks, scroll reveals and the game-card hover. These win over the rule above because
+   they are more specific. To respect the Windows setting again, delete this whole block. */
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .route-transition {
+    --route-enter-distance: 2.75rem;
+    animation-duration: 900ms !important;
+  }
+
+  .app-shell .route-transition > main:not(.AppMainMenu) > *,
+  .app-shell .route-transition > .AppMainMenu > .main-page-content > * {
+    animation-duration: 900ms !important;
+  }
+
+  .app-shell .shard-sparks i {
+    animation-duration: var(--dur, 2.4s) !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .app-shell .shard-sparks,
+  .app-shell .shard-card,
+  .app-shell .shard-info::before { transition-duration: 220ms !important; }
+
+  .app-shell .shard-arrow,
+  .app-shell .shard-arrow::before { transition-duration: 180ms !important; }
+
+  .app-shell .reveal { transition-duration: 600ms !important; }
 }
 
 

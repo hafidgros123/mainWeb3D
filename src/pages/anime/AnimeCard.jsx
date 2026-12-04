@@ -5,7 +5,7 @@ import FavoriteDiamond from './FavoriteDiamond'
 function AnimeCard({ anime }) {
   return (
     <article className="anime-card">
-      <Link className="anime-card-link" to={`/anime/${anime.id}`}>
+      <Link className="anime-card-link" to={`/anime/${anime.id}`} viewTransition>
         <div className="anime-card-cover">
           {anime.cover ? (
             <img src={anime.cover} alt={`Cover of ${anime.title}`} referrerPolicy="no-referrer" />

@@ -47,7 +47,7 @@ function AppContent() {
       <div className="route-transition" key={location.pathname}>
         <header className="site-header">
           {location.pathname !== '/' && (
-            <Link className="home-link" to="/" aria-label="Return to the main project">
+            <Link className="home-link" to="/" viewTransition aria-label="Return to the main project">
               <span className="home-link-arrow" aria-hidden="true">&#8592;</span>
               <span className="home-link-label">Main project</span>
             </Link>

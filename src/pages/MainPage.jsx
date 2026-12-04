@@ -5,6 +5,10 @@ import { selectThreeDUnlocked, useProgression } from '../store/progressionStore'
 import DiceGamble from '../diceGamble/DiceGamble'
 import Hanger from '../shared/Hanger'
 import PageComments from '../shared/PageComments'
+import { reveal } from '../shared/reveal'
+import '../shared/reveal.css'
+import ShardSparks from './ShardSparks'
+import './shardSparks.css'
 import './games/gamepage.css' // holds the comment styles, shared with the game / anime / 3D pages
 import './gameShards.css'
 
@@ -104,11 +108,17 @@ function MenuScreen() {
         <p className="page-intro"> hey also you will need to  sign in to be able to comment on the anime updates section.
           </p> 
         <div className="shard-grid">
-          {gameDefinitions.map((game) => {
+          {gameDefinitions.map((game, index) => {
             const isComplete = completedGames.includes(game.id)
 
             return (
-              <Link className="shard-card" to={`/games/${game.id}`} key={game.id}>
+              <div
+                className="shard-cell"
+                key={game.id}
+                ref={reveal}
+                style={{ '--reveal-delay': `${index * 120}ms` }}
+              >
+              <Link className="shard-card" to={`/games/${game.id}`} viewTransition>
                 <span className="shard-back" aria-hidden="true" />
                 <span className="shard-frame" aria-hidden="true">
                   <span className="shard-image">
@@ -119,7 +129,6 @@ function MenuScreen() {
                     )}
                   </span>
                 </span>
-                <span className="shard-bits" aria-hidden="true"><i /><i /><i /><i /></span>
                 <span className="shard-info">
                   <span className="shard-info-main">
                     <span className="shard-head">
@@ -138,14 +147,17 @@ function MenuScreen() {
                   <span className="shard-arrow" aria-hidden="true">&#8594;</span>
                 </span>
               </Link>
+              <ShardSparks />
+              </div>
             )
           })}
         </div>
 
-        <div className="main-feature-links">
+        <div className="main-feature-links" ref={reveal}>
           <Link
             className={`three-d-link${threeDUnlocked ? '' : ' locked'}`}
             to="/3d"
+            viewTransition
             aria-disabled={!threeDUnlocked}
             onClick={(event) => {
               if (!threeDUnlocked) event.preventDefault()
@@ -170,12 +182,12 @@ function MenuScreen() {
             aria-label="Choose center image"
             onChange={handleCenterImageChange}
           />
-          <Link className="three-d-link anime-updates-link" to="/anime">
+          <Link className="three-d-link anime-updates-link" to="/anime" viewTransition>
             Anime Updates
           </Link>
         </div>
 
-        <div className="project-links">
+        <div className="project-links" ref={reveal}>
           <a
             className="project-link"
             href="https://huggingface.co/puckiest"
@@ -184,13 +196,13 @@ function MenuScreen() {
           >
             View my fine tuned model
           </a>
-          <Link className="project-link project-link--secondary" to="/mods">
+          <Link className="project-link project-link--secondary" to="/mods" viewTransition>
             View my mods list (with recomandations too)
           </Link>
         </div>
     
         <DiceGamble />
-        <details className="about-page">
+        <details className="about-page" ref={reveal}>
           <summary>About this page</summary>
           <p>This project brings together three WebGL games, an anime updates area for recent releases, and a 3D experience currently in development.</p>
           <p>Sign-in will be required to comment on anime updates.</p>
@@ -203,7 +215,14 @@ function MenuScreen() {
           <p></p>
         </details>
 
-        <details className="about-page faq-section" id="faq" ref={faqSectionRef}>
+        <details
+          className="about-page faq-section"
+          id="faq"
+          ref={(node) => {
+            faqSectionRef.current = node
+            return reveal(node)
+          }}
+        >
           <summary>FAQ</summary>
           <div className="faq-item">
             <h3>- What is this page for?</h3>
@@ -289,7 +308,7 @@ function MenuScreen() {
           </div>
         </details>
 
-        <details className="about-page technical-details">
+        <details className="about-page technical-details" ref={reveal}>
           <summary>Technical Details</summary>
           <p>This project is structured as a small multi-page app that blends a game portal, a chat assistant, and a 3D scene prototype. The main frontend lives in <code>src/</code>, while the backend API lives in the <code>worker/</code> folder.</p>
           <ul>
@@ -307,7 +326,7 @@ function MenuScreen() {
         {/* the main page's comment section is named "main-page" in the database */}
         <PageComments sectionId="main-page" />
 
-        <section className="contact-section" aria-labelledby="contact-title">
+        <section className="contact-section" aria-labelledby="contact-title" ref={reveal}>
           <h2 id="contact-title">Contact</h2>
           <div className="contact-links">
             {contactLinks.map(({ label, icon }) => (
