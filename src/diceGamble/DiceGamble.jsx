@@ -15,6 +15,7 @@ const THROW_MS = 800         // how long the throw animation plays (milliseconds
 const DAILY_ROLLS = 10       // rolls per day for everybody except admins (admins are unlimited). The day changes at midnight UTC.
 const GUEST_ROLLS_KEY = 'diceGambleDailyRolls' // signed-out visitors: counted in this browser (signed-in people are counted by the database)
 const RESULT_PAUSE_MS = 600  // how long the total stays visible before the video page opens (0 = instantly)
+const COMMAND_FX_MS = 2900    // /0 to /95 chat command: wait this long so the glitch overlay (2.8s) can finish first
 
 const COOLDOWN_ROLLS = 10    // after something comes up, it can't come up again for this many rolls
 const COOLDOWN_MODE = 'total' // 'total'   = block the exact number (e.g. 33)
@@ -186,7 +187,11 @@ function DiceGamble() {
 
       const forcedFlag = outcome.skippable === false ? '&forced=1' : ''
       const mediaType = outcome.images ? 'image' : 'video'
-      navigate(`/watch?src=${encodeURIComponent(pickVideo(outcome))}&type=${mediaType}${forcedFlag}`)
+      // wait for the command glitch overlay (2.8s, Unlock3DEffect.jsx) to finish before leaving the page
+      window.setTimeout(() => {
+        if (!mountedRef.current) return
+        navigate(`/watch?src=${encodeURIComponent(pickVideo(outcome))}&type=${mediaType}${forcedFlag}`)
+      }, COMMAND_FX_MS)
     }
     window.addEventListener('gamble-score', handleCommandScore)
     return () => window.removeEventListener('gamble-score', handleCommandScore)
