@@ -2,7 +2,8 @@
    3D UNLOCK EFFECT (Unlock3DEffect.jsx): a glitchy cyberpunk overlay + a glitching "3D environment" button.
    - overlay length ..... 2.8s (animation on .unlock3d and .unlock3d__panel; keep OVERLAY_MS in the jsx the same)
    - button length ...... 3.6s (animation on the button; keep BUTTON_MS in the jsx the same)
-   - colours ............ --cyan / --magenta / --yellow just below
+   - colours ............ --cyan / --magenta / --yellow just below (Unlock3DEffect.jsx overrides them inline
+                          per chat command, so "cyan" here just means "colour 1")
    - steps(1, end) ...... makes the keyframes jump instead of glide, which is what makes it look glitchy
    The overlay lives in document.body, outside .app-shell, so the global "reduce motion" rule in App.css never
    touches it. The button is inside .app-shell and has its own exemption in App.css. Never blocks clicks.
@@ -46,7 +47,7 @@
 /* moving scanlines */
 .unlock3d__scan {
   inset: -0.4rem 0;
-  background: repeating-linear-gradient(to bottom, rgba(0, 240, 255, 0.14) 0 2px, transparent 2px 5px);
+  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--cyan) 14%, transparent) 0 2px, transparent 2px 5px);
   mix-blend-mode: screen;
   animation: unlock3d-scan 0.5s linear infinite;
 }
@@ -119,7 +120,7 @@
   box-shadow:
     0 0 0 0.2rem var(--ink),
     0.55rem 0.55rem 0 var(--magenta),
-    0 0 3rem rgba(0, 240, 255, 0.45);
+    0 0 3rem color-mix(in srgb, var(--cyan) 45%, transparent);
   text-align: center;
   animation: unlock3d-panel 2.8s steps(1, end) both;
 }

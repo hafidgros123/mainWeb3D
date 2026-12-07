@@ -16,6 +16,9 @@ const GREETING = { message: 'Hey! I am Ellen. What do you need?', sender: 'ellen
 // How many past turns to pull back from Supabase when the chat is reopened.
 const HISTORY_LIMIT = 50
 
+// Plays the glitch overlay (Unlock3DEffect.jsx). Colours come from the command text, or pass hue (0 = red).
+const commandFx = (detail) => window.dispatchEvent(new CustomEvent('command-fx', { detail }))
+
 function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
   const [messages, setMessages] = useState([GREETING])
   const [text, setText] = useState('')
@@ -119,12 +122,14 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
 
     if (command === '/theme') {
       onUnlockTheme()
+      commandFx({ title: 'ACCESS GRANTED', subtitle: 'SECRET THEME UNLOCKED', command })
       setMessages((current) => [...current, { message: 'Secret theme unlocked. Select it from the theme bar.', sender: 'ellenBot', id: `${crypto.randomUUID()}-theme` }])
       return
     }
 
     if (command === '/unlock3d') {
       unlockForSession()
+      if (threeDUnlocked) commandFx({ title: 'ACCESS GRANTED', subtitle: '3D ALREADY UNLOCKED' }) // first unlock plays by itself
       setMessages((current) => [...current, { message: '3D gallery unlocked for this session.', sender: 'ellenBot', id: `${crypto.randomUUID()}-unlock` }])
       return
     }
@@ -134,12 +139,14 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
       const score = Number(numericGambleCommand[1])
       if (score >= 0 && score <= 95) {
         window.dispatchEvent(new CustomEvent('gamble-score', { detail: { score } }))
+        commandFx({ title: 'GAMBLE SET', subtitle: `RESULT ${score}`, command: '/gamble' })
         setMessages((current) => [...current, {
           message: `Gamble result set to ${score}.`,
           sender: 'ellenBot',
           id: `${crypto.randomUUID()}-gamble`,
         }])
       } else {
+        commandFx({ title: 'ACCESS DENIED', subtitle: 'GAMBLE 0 TO 95 ONLY', hue: 0 })
         setMessages((current) => [...current, {
           message: 'That gamble result is unavailable. Use a number from 0 to 95.',
           sender: 'ellenBot',
@@ -151,11 +158,13 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
 
     if (isCommand && ANIMATION_NAMES.includes(animationName) && threeDUnlocked) {
       triggerAnimation(animationName)
+      commandFx({ title: 'COMMAND EXECUTED', subtitle: `PLAYING ${animationName.toUpperCase()}`, command })
       setMessages((current) => [...current, { message: `Playing ${animationName} animation.`, sender: 'ellenBot', id: `${crypto.randomUUID()}-action` }])
       return
     }
 
     if (isCommand && !threeDUnlocked) {
+      commandFx({ title: 'ACCESS DENIED', subtitle: '3D LOCKED', hue: 0 })
       setMessages((current) => [...current, { message: 'Complete any game first, or type /unlock3D.', sender: 'ellenBot', id: `${crypto.randomUUID()}-locked` }])
       return
     }
@@ -173,6 +182,7 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
       id: replyId,
     }])
     setIsSending(true)
+    if (isCommand) commandFx({ title: 'COMMAND SENT', subtitle: command.toUpperCase(), command })
 
     try {
       const response = await askGemini(messageText, history, (token) => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { supabase } from '../lib/supabaseClient'
 import { safeAvatarUrl } from '../lib/avatar'
@@ -24,6 +24,11 @@ interface CommentRow {
   profiles: CommentProfile | null
 }
 
+interface ReplyTarget {
+  id: CommentRow['id']
+  name: string
+}
+
 type LoadStatus = 'loading' | 'ready' | 'error'
 
 function formatDate(value: string): string {
@@ -44,6 +49,8 @@ function PageComments({ sectionId }: { sectionId: string }) {
   const [draft, setDraft] = useState('')
   const [posting, setPosting] = useState(false)
   const [formError, setFormError] = useState('')
+  const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
 
   const loadComments = useCallback(async () => {
     // "profiles" is joined in live, so a changed username or picture shows on every comment.
@@ -87,8 +94,25 @@ function PageComments({ sectionId }: { sectionId: string }) {
       return
     }
     setDraft('')
+    setReplyTarget(null)
     window.dispatchEvent(new Event('comment-posted'))
     void loadComments()
+  }
+
+  function handleReply(comment: CommentRow) {
+    const name = comment.profiles?.username || comment.author_name || 'user'
+    const mention = `@${name} `
+    setReplyTarget({ id: comment.id, name })
+    setDraft((current) => current.trimStart().startsWith(mention) ? current : `${mention}${current}`)
+    window.requestAnimationFrame(() => inputRef.current?.focus())
+  }
+
+  function cancelReply() {
+    if (replyTarget) {
+      const mention = `@${replyTarget.name} `
+      setDraft((current) => current.startsWith(mention) ? current.slice(mention.length) : current)
+    }
+    setReplyTarget(null)
   }
 
   async function handleDelete(id: CommentRow['id']) {
@@ -108,7 +132,16 @@ function PageComments({ sectionId }: { sectionId: string }) {
 
       {session ? (
         <form className="comment-form" onSubmit={handleSubmit}>
+          {replyTarget && (
+            <div className="comment-reply-banner">
+              <span>Replying to {replyTarget.name}</span>
+              <button type="button" className="comment-reply-cancel" onClick={cancelReply}>
+                Cancel
+              </button>
+            </div>
+          )}
           <textarea
+            ref={inputRef}
             className="comment-input"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
@@ -178,6 +211,11 @@ function PageComments({ sectionId }: { sectionId: string }) {
                   {(isAdmin === true || session?.user?.id === comment.user_id) && (
                     <button type="button" className="comment-delete" onClick={() => void handleDelete(comment.id)}>
                       Delete
+                    </button>
+                  )}
+                  {session && (
+                    <button type="button" className="comment-reply" onClick={() => handleReply(comment)}>
+                      Reply
                     </button>
                   )}
                 </div>

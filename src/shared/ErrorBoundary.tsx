@@ -22,7 +22,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
         <section className="error-panel" role="alert">
           <TurnPlaceholder
             title="This part is unavailable"
-            message="error while loading this part  , please contact me so i can check it out "
+            message="error while loading this part"
             detail="The rest of the app is still available. Return to the main menu and try again."
           />
         </section>

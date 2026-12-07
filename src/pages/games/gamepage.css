@@ -292,6 +292,35 @@
   box-shadow: none;
 }
 
+.comment-reply,
+.app-shell :is(.game-page, .main-panel) .comments .comment-reply {
+  padding: 0.0625rem 0.5rem;
+  color: var(--muted);
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.625rem;
+  text-decoration: underline;
+}
+
+.comment-reply-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.app-shell :is(.game-page, .main-panel) .comments .comment-reply-cancel {
+  padding: 0.0625rem 0.5rem;
+  color: var(--muted);
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.625rem;
+  text-decoration: underline;
+}
+
 /* ---------- torn left/right edge (same look as the other boxes) ---------- */
 
 .game-page .game-placeholder,

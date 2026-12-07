@@ -39,7 +39,7 @@ function GambleQuiz({ onClose }) {
       accountDeleted = response.data.deleted
     } catch (error) {
       console.error('Failed to delete account after a failed gamble quiz:', error)
-      setStatus('Account deletion failed. Contact the site owner immediately.')
+      setStatus('Account deletion failed.')
       setSubmitting(false)
       return
     }

@@ -3,20 +3,42 @@ import { createPortal } from 'react-dom'
 import { selectThreeDUnlocked, useProgression } from '../store/progressionStore'
 import './unlock3DEffect.css'
 
-// Cyberpunk "3D UNLOCKED" effect (styles: unlock3DEffect.css).
-// - <Unlock3DEffect /> is mounted once in App.jsx. Whenever the 3D page flips from locked to unlocked while the
-//   site is open (finishing a game, or /unlock3d in the chat) it plays a glitchy full-screen overlay.
+// Cyberpunk glitch effect (styles: unlock3DEffect.css).
+// - <Unlock3DEffect /> is mounted once in App.jsx. It plays a glitchy full-screen overlay when:
+//     1. the 3D page flips from locked to unlocked (finishing a game, or /unlock3d in the chat) -> cyan/magenta
+//     2. ANY chat command fires a 'command-fx' event (ChatWindow.jsx does this) -> same effect, other colours
 // - useUnlockButtonGlitch() + useScramble() make the "3D environment locked" button glitch on the main page.
-// - Test any time from the browser console:  window.dispatchEvent(new Event('preview-unlock-3d'))
+// - Test any time from the browser console:
+//     window.dispatchEvent(new Event('preview-unlock-3d'))
+//     window.dispatchEvent(new CustomEvent('command-fx', { detail: { title: 'HELLO', subtitle: 'TEST', command: '/wave' } }))
+//   detail = { title, subtitle, command?, hue? }. hue (0-359) picks the colours; without it the hue comes from the
+//   command text (every command gets its own colour); with neither, you get the default cyan/magenta. hue 0 = red.
 // It renders into document.body (a portal) because the page transition has a transform, and position: fixed
 // inside a transformed parent would not cover the screen.
 
 const OVERLAY_MS = 2800 // keep in sync with the 2.8s in unlock3DEffect.css
 const BUTTON_MS = 3600 // keep in sync with the 3.6s in unlock3DEffect.css and App.css
 const PREVIEW_EVENT = 'preview-unlock-3d'
-const TITLE = 'ACCESS GRANTED'
-const SUBTITLE = '3D ENVIRONMENT UNLOCKED'
+const COMMAND_EVENT = 'command-fx'
+const UNLOCK_FX = { title: 'ACCESS GRANTED', subtitle: '3D ENVIRONMENT UNLOCKED' }
 const GLYPHS = '#%&@$0123456789<>/|'
+
+// every command text maps to the same hue every time
+function hueOf(text) {
+  let hash = 0
+  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) % 360
+  return hash
+}
+
+// overrides the three neon colours of the overlay (undefined = keep the css defaults)
+function paletteStyle(hue) {
+  if (hue === undefined) return undefined
+  return {
+    '--cyan': `hsl(${hue} 100% 55%)`,
+    '--magenta': `hsl(${(hue + 150) % 360} 100% 60%)`,
+    '--yellow': `hsl(${(hue + 60) % 360} 100% 62%)`,
+  }
+}
 
 // ---------- text that "decodes": random characters resolve into the real text from left to right ----------
 
@@ -89,9 +111,9 @@ export function useUnlockButtonGlitch() {
 
 // ---------- the full-screen overlay ----------
 
-function UnlockOverlay({ onDone }) {
-  const title = useScramble(TITLE, { duration: 800 })
-  const subtitle = useScramble(SUBTITLE, { duration: 1300, delay: 500 })
+function UnlockOverlay({ fx, onDone }) {
+  const title = useScramble(fx.title, { duration: 800 })
+  const subtitle = useScramble(fx.subtitle, { duration: 1300, delay: 500 })
 
   useEffect(() => {
     const timer = window.setTimeout(onDone, OVERLAY_MS)
@@ -99,8 +121,8 @@ function UnlockOverlay({ onDone }) {
   }, [onDone])
 
   return (
-    <div className="unlock3d">
-      <span className="unlock3d__sr" role="status">3D environment unlocked</span>
+    <div className="unlock3d" style={paletteStyle(fx.hue)}>
+      <span className="unlock3d__sr" role="status">{`${fx.title} ${fx.subtitle}`}</span>
       <div className="unlock3d__visual" aria-hidden="true">
         <div className="unlock3d__dim" />
         <div className="unlock3d__scan" />
@@ -119,28 +141,35 @@ function UnlockOverlay({ onDone }) {
 }
 
 function Unlock3DEffect() {
-  const [run, setRun] = useState(0) // 0 = not playing; a new number restarts the effect
+  const [fx, setFx] = useState(null) // null = not playing; a new run number restarts the effect
 
   useEffect(() => {
     let unlocked = selectThreeDUnlocked(useProgression.getState())
-    const play = () => {
-      triggerButtonGlitch()
-      setRun((count) => count + 1)
+    const play = (detail) => {
+      const hue = detail?.hue ?? (detail?.command ? hueOf(detail.command) : undefined)
+      setFx((prev) => ({ ...UNLOCK_FX, ...detail, hue, run: (prev?.run ?? 0) + 1 }))
     }
+    const playUnlock = () => {
+      triggerButtonGlitch()
+      play()
+    }
+    const onCommand = (event) => play(event.detail)
     const stop = useProgression.subscribe((state) => {
       const now = selectThreeDUnlocked(state)
-      if (now && !unlocked) play()
+      if (now && !unlocked) playUnlock()
       unlocked = now
     })
-    window.addEventListener(PREVIEW_EVENT, play)
+    window.addEventListener(PREVIEW_EVENT, playUnlock)
+    window.addEventListener(COMMAND_EVENT, onCommand)
     return () => {
       stop()
-      window.removeEventListener(PREVIEW_EVENT, play)
+      window.removeEventListener(PREVIEW_EVENT, playUnlock)
+      window.removeEventListener(COMMAND_EVENT, onCommand)
     }
   }, [])
 
-  if (!run) return null
-  return createPortal(<UnlockOverlay key={run} onDone={() => setRun(0)} />, document.body)
+  if (!fx) return null
+  return createPortal(<UnlockOverlay key={fx.run} fx={fx} onDone={() => setFx(null)} />, document.body)
 }
 
 export default Unlock3DEffect

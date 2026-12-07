@@ -834,78 +834,6 @@ button { cursor: pointer; }
   font-family: var(--mono);
 }
 
-.contact-section {
-  margin-top: 2.5rem;
-  padding-top: 1.5rem;
-  border-top: 0.0625rem solid var(--line);
-}
-
-.contact-section h2 {
-  margin: 0 0 1rem;
-  color: var(--cream);
-  font-family: var(--pixel);
-  font-size: 1.125rem;
-  font-weight: 400;
-  text-shadow: 0 0 0.45rem color-mix(in srgb, var(--coral) 55%, transparent);
-}
-
-.contact-links {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.contact-link {
-  display: flex;
-  min-width: 0;
-  min-height: 5rem;
-  padding: 0.875rem;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 0.0625rem solid var(--line);
-  color: var(--cream);
-  background: var(--panel);
-  cursor: pointer;
-  text-decoration: none;
-  transition: border-color 120ms ease, background 120ms ease;
-}
-
-.contact-link:hover,
-.contact-link:focus-visible {
-  border-color: var(--coral);
-  background: var(--panel-soft);
-}
-
-.contact-link:focus-visible {
-  outline: 0.125rem solid var(--coral);
-  outline-offset: 0.125rem;
-}
-
-.contact-link-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--mono);
-  font-size: 0.875rem;
-}
-
-.contact-link-icon {
-  width: 1.125rem;
-  height: 1.125rem;
-  flex: 0 0 auto;
-  color: var(--coral);
-}
-
-.contact-link small {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  overflow-wrap: anywhere;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-
 .about-page .about-highlight {
   display: block;
   margin: 0.5rem 0;
@@ -1260,7 +1188,6 @@ button { cursor: pointer; }
   .game-card strong { font-size: 1.3125rem; }
   .main-page-content h1, .three-d-page h1 { font-size: clamp(1.75rem, 10vw, 3.25rem); }
   .main-page-content .page-intro { max-width: 100%; }
-  .contact-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .game-placeholder { min-height: 50svh; }
   .three-d-page .game-placeholder { min-height: 62svh; }
   .main-feature-links { grid-template-columns: 1fr; gap: 1rem; }
@@ -1385,7 +1312,7 @@ button { cursor: pointer; }
 
 /* (violet theme: the section headings and open boxes follow the normal dark style now) */
 
-/* Cards and contact links have a clear edge without losing their theme. */
+/* Cards have a clear edge without losing their theme. */
 .app-shell .game-card {
   border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
   box-shadow: 0 0.45rem 0 color-mix(in srgb, var(--coral-dark) 22%, transparent),
@@ -1398,20 +1325,6 @@ button { cursor: pointer; }
   border-color: var(--blue);
   box-shadow: 0 0.25rem 0 color-mix(in srgb, var(--coral-dark) 28%, transparent),
               0 0.9rem 1.8rem rgba(0, 0, 0, 0.22);
-}
-
-.app-shell .contact-link {
-  border-color: var(--line);
-  color: var(--ink);
-  background: color-mix(in srgb, var(--panel) 96%, transparent);
-  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
-}
-
-.app-shell .contact-link:hover,
-.app-shell .contact-link:focus-visible {
-  border-color: var(--blue);
-  background: var(--panel-soft);
-  transform: translateY(-2px);
 }
 
 /* Preserve the chat widget's design while improving its glass effect. */
@@ -1542,8 +1455,6 @@ button { cursor: pointer; }
    ================================================================ */
 
 .intro-skip,
-.contact-link,
-.app-shell .contact-link,
 .game-placeholder,
 .error-panel,
 .chat-theme-picker,
@@ -1604,22 +1515,10 @@ button { cursor: pointer; }
 .app-shell[data-theme="light-blue"] .chat-theme-lock-hint { color: #f6e9ff; text-shadow: 0 1px 3px rgba(20, 0, 40, 0.95); }
 
 
-.app-shell .contact-link {
-  align-items: center;      /* centers the content horizontally */
-  text-align: center;
-}
-
-.app-shell .contact-link-label {
-  justify-content: center;  /* centers the icon + word as one group */
-}
-
 .turn-placeholder-message .loading-phrase {
   background-color: #e8e8e8;
   border-radius: 3px;
   padding: 0 2px;
-}
-.app-shell .contact-link small:empty {
-  display: none;
 }
 
 /* ================================================================

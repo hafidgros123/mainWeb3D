@@ -13,63 +13,6 @@ import './shardSparks.css'
 import './games/gamepage.css' // holds the comment styles, shared with the game / anime / 3D pages
 import './gameShards.css'
 
-const contactLinks = [
-  { label: 'Email', icon: 'email', value: 'your@email.com', href: 'mailto:your@email.com' },
-  {
-    label: 'Discord',
-    icon: 'discord',
-    value: 'your-discord-user-id',
-    href: 'https://discord.com/users/your-discord-user-id',
-    external: true,
-  },
-  {
-    label: 'WhatsApp',
-    icon: 'whatsapp',
-    value: 'your-phone-number',
-    href: 'https://wa.me/your-phone-number',
-    external: true,
-  },
-  {
-    label: 'GitHub',
-    icon: 'github',
-    value: 'your-username',
-    href: 'https://github.com/your-username',
-    external: true,
-  },
-]
-
-function ContactIcon({ type }) {
-  return (
-    <svg
-      className="contact-link-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {type === 'email' && <>
-        <rect x="3" y="5" width="18" height="14" rx="1" />
-        <path d="m4 7 8 6 8-6" />
-      </>}
-      {type === 'discord' && <>
-        <path d="M6.5 8.5c3.5-2 7.5-2 11 0l1.5 8c-2 1.5-4 2-7 2s-5-.5-7-2l1.5-8Z" />
-        <path d="M9 13h.01M15 13h.01M8 17l1-2m7 2-1-2" />
-      </>}
-      {type === 'whatsapp' && <>
-        <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z" />
-        <path d="M9 8.5c.4 2.8 2.2 4.6 5 5l1-1.2 2 .8c-.2 1.5-1.2 2.2-2.5 2-3.5-.6-6-3.1-6.5-6.5-.2-1.3.5-2.3 2-2.5l.8 2L9 8.5Z" />
-      </>}
-      {type === 'github' && <>
-        <path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-10-2 12" />
-      </>}
-    </svg>
-  )
-}
-
 function MenuScreen() {
   const faqSectionRef = useRef(null)
   const centerImageInputRef = useRef(null)
@@ -212,14 +155,11 @@ function MenuScreen() {
         <DiceGamble />
         <details className="about-page" ref={reveal}>
           <summary>About this page</summary>
-          <p>This project brings together three WebGL games, an anime updates area for recent releases, and a 3D experience currently in development.</p>
-          <p>Sign-in will be required to comment on anime updates.</p>
+          <p>This project brings together a game portal, an anime catalog pulled from AniList, a Supabase-backed account system with comments and profiles, a dice gamble mini game, a Gemini-powered chat bot, and a Three.js 3D model gallery.</p>
+          <p>Sign-in (Supabase Auth) is required to comment, chat, and use the daily dice rolls; guests can still play the dice gamble through a browser-local counter.</p>
+          <p>Chat replies stream from Google Gemini through a Cloudflare Worker, with an optional FAQ retrieval-augmented search and per-user daily message limits.</p>
           <p>The games use assets from itch.io.</p>
           <p>Note: The 3D page is not fully optimized for mobile devices, so it is recommended to use a desktop or laptop computer for the best experience.</p>
-          <p>contact me if you notice any issues , unless your name is Anas (get a better pc bro  <span className="about-emoticon">:p</span> )</p>
-          <p></p>
-          <p></p>
-          <p></p>
           <p></p>
         </details>
 
@@ -318,14 +258,17 @@ function MenuScreen() {
 
         <details className="about-page technical-details" ref={reveal}>
           <summary>Technical Details</summary>
-          <p>This project is structured as a small multi-page app that blends a game portal, a chat assistant, and a 3D scene prototype. The main frontend lives in <code>src/</code>, while the backend API lives in the <code>worker/</code> folder.</p>
+          <p>This project is a small multi-page app that blends a game portal, a chat assistant, a 3D model gallery, and an anime catalog. The frontend lives in <code>src/</code>, while the backend API lives in the <code>worker/</code> folder as a Cloudflare Worker built on Hono.</p>
           <ul>
-            <li><strong>Frontend:</strong> React + Vite power the UI, with route-based screens under <code>src/pages</code> and reusable pieces under <code>src/componentsOverlay</code>.</li>
-            <li><strong>State:</strong> Zustand keeps the game progression and 3D scene state in sync across screens. Progress is saved to <code>localStorage</code>, and special unlocks can be temporary for the current session.</li>
-            <li><strong>Routing:</strong> React Router controls navigation between the main menu, game pages, the anime section, and the 3D experience.</li>
-            <li><strong>3D layer:</strong> Three.js and scene helpers in <code>src/three</code> are intended for the interactive environment, with animation actions driven by the app state.</li>
-            <li><strong>Backend:</strong> The Cloudflare Worker handles chat requests, session rules, and validation before forwarding prompts to Gemini.</li>
-            <li><strong>AI chat:</strong> The chat flow uses the Google Generative AI SDK and is configured in <code>src/lib/gemini.js</code>. The app calls the backend endpoint <code>/api/chat</code> instead of exposing the key in the client.</li>
+            <li><strong>Frontend:</strong> React 19 + Vite 8 power the UI, with lazy-loaded route-based screens under <code>src/pages</code>, reusable overlays in <code>src/componentsOverlay</code>, and shared pieces in <code>src/shared</code>.</li>
+            <li><strong>State:</strong> Zustand keeps the game progression, dice gamble, and 3D scene state in sync across screens. Progress is persisted to <code>localStorage</code>, while session unlocks live only for the current tab session.</li>
+            <li><strong>Routing:</strong> React Router 7 controls navigation between the main menu, game pages, the anime section, the 3D catalog and model viewer, profiles, mods, and the full-screen <code>/watch</code> media route.</li>
+            <li><strong>3D layer:</strong> Three.js loads GLB models via <code>GLTFLoader</code> and <code>OrbitControls</code> in <code>src/pages/3d envir</code>, with shared animation names in <code>src/three</code> driving the character clips (<code>idle</code>, <code>dance</code>, <code>wave</code>, <code>jump</code>, <code>sit</code>).</li>
+            <li><strong>Accounts &amp; data:</strong> Supabase provides Auth (email/password, magic links, OAuth), Postgres tables for profiles, comments and chat history, RPC functions for limits and vector search, and a public storage bucket for avatars.</li>
+            <li><strong>Backend:</strong> The Hono Worker validates the Supabase access token, applies an isolate-level IP flood guard plus a Postgres-backed daily message limit, and streams Gemini responses back as NDJSON (<code>token</code>/<code>done</code>/<code>error</code>).</li>
+            <li><strong>AI chat:</strong> The chat flow uses the Google Generative AI SDK and is configured in <code>src/lib/gemini.ts</code>. The app calls <code>/api/chat</code> instead of exposing the key in the client, and FAQ retrieval uses 768-dimensional Gemini embeddings matched through the <code>match_kb_chunks</code> RPC.</li>
+            <li><strong>Data tooling:</strong> Node scripts in <code>scripts/</code> refresh the anime catalog from AniList and ingest FAQ chunks into Supabase for the chat RAG.</li>
+            <li><strong>Tooling &amp; deployment:</strong> Oxlint plus TypeScript type checking guard the code, with Docker Compose for self-hosting and Vercel for the frontend.</li>
           </ul>
           <p>Game completion is tracked in the progression store, and unlocking the 3D route is tied to both progression and chat commands. The command <code>/unlock3D</code> grants a temporary session unlock, while finishing a game permanently enables access to the 3D page.</p>
           <p>Once unlocked, the app can request animation actions such as <code>idle</code>, <code>dance</code>, <code>wave</code>, <code>jump</code>, and <code>sit</code>. These actions are used to drive the character state in the 3D scene and are coordinated between the frontend state, the chat tool layer, and the animation helpers.</p>
@@ -334,20 +277,6 @@ function MenuScreen() {
         {/* the main page's comment section is named "main-page" in the database */}
         <PageComments sectionId="main-page" />
 
-        <section className="contact-section" aria-labelledby="contact-title" ref={reveal}>
-          <h2 id="contact-title">Contact</h2>
-          <div className="contact-links">
-            {contactLinks.map(({ label, icon }) => (
-              <div className="contact-link" key={label} aria-hidden="true">
-                <span className="contact-link-label">
-                  <ContactIcon type={icon} />
-                  {label}
-                </span>
-                <small></small>
-              </div>
-            ))}
-          </div>
-        </section>
 
       </section>
     </main>
