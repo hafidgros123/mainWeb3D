@@ -351,12 +351,14 @@ account for ordinary users, or removes admin state for an existing admin.
 
 ```powershell
 node scripts/update-anime-data.mjs
+node scripts/update-anime-data.mjs --count 500
 node scripts/update-anime-data.mjs --episodes-only
 node scripts/update-anime-data.mjs "C:\full\path\to\anime.json"
 ```
 
-The full refresh loads popular AniList anime, follows season relations, and
-refreshes episode fields. `--episodes-only` is cheaper and intended for frequent
+The full refresh loads the top 500 popular AniList anime by default, follows
+season relations, and refreshes episode fields. Use `--count 500` to choose a
+different catalog size. `--episodes-only` is cheaper and intended for frequent
 runs. Failures leave the existing JSON untouched.
 
 ### FAQ RAG

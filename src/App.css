@@ -1476,6 +1476,19 @@ button { cursor: pointer; }
   .app-shell .shard-arrow::before { transition-duration: 180ms !important; }
 
   .app-shell .reveal { transition-duration: 600ms !important; }
+
+  /* the 3D-unlock glitch on the 3D button (see shared/unlock3DEffect.css) */
+  .app-shell .three-d-link.three-d-link--glitch { animation-duration: 3.6s !important; }
+
+  .app-shell .three-d-link--glitch::before {
+    animation-duration: 1.2s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .app-shell .three-d-link--glitch::after {
+    animation-duration: 0.5s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 
 

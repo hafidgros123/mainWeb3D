@@ -1,13 +1,13 @@
 /* ================================================================
-   PIXEL EMBERS shooting up over the game cards (ShardSparks.jsx, rendered inside .shard-cell in MainPage.jsx)
-   Each spark re-rolls these CSS variables every flight (in ShardSparks.jsx), so they are random:
-     --x / --y .... where it appears      --p ...... size of the pixel
-     --rise ....... how far it flies      --drift .. sideways wobble
-     --dur ........ flight time (smaller = faster; the range is in ShardSparks.jsx)
+   PIXEL EMBERS rising from the ground of the game cards (ShardSparks.jsx, rendered inside .shard-cell in MainPage.jsx)
+   All three games behave exactly the same. Each spark re-rolls these CSS variables every flight (in ShardSparks.jsx):
+     --x / --y .... where it appears (--y is always the same ground line)    --p ...... size of the pixel
+     --rise ....... how far it flies up                                      --dur ..... flight time (smaller = faster)
+   The ranges (how wide, how high, how fast, how many) are the constants at the top of ShardSparks.jsx.
    data-shape: solid (filled square), ring (hollow square), twin (square with a little one beside it).
    - colour ........ follows the card: --shard-b fill, --shard-a border + glow, set on .shard-cell in gameShards.css
-   - pixel look .... hard square edges, a dark hard drop shadow so they pop on bright pictures, and steps()
-                     makes them move in little jumps like a retro sprite instead of gliding
+   - pixel look .... hard square edges, bright core, dark hard drop shadow so they pop on bright pictures, and
+                     steps() makes them move in little jumps like a retro sprite instead of gliding
    - ember life .... they shrink and fade as they rise
    Only opacity and transform animate, so it stays cheap on weak PCs. Never blocks clicks.
    ================================================================ */
@@ -28,20 +28,28 @@
 
 .shard-sparks i {
   --drop: 0.16rem 0.16rem 0 rgba(0, 0, 0, 0.6);
-  --glow: 0 0 0.8rem var(--shard-a);
+  --glow: 0 0 0.9rem var(--shard-a);
+  --fill: var(--shard-b);
   position: absolute;
-  top: var(--y, 70%);
+  top: var(--y, 63%);
   left: var(--x, 50%);
   display: block;
   box-sizing: border-box;
   width: var(--p, 0.6rem);
   height: var(--p, 0.6rem);
-  background: var(--shard-b);
+  background: var(--fill);
   border: 0.14rem solid var(--shard-a);
   box-shadow: var(--drop), var(--glow);
   opacity: 0;
   will-change: transform, opacity;
-  animation: shard-spark-rise var(--dur, 2.4s) steps(14, end) infinite;
+  animation: shard-spark-rise var(--dur, 3.4s) steps(18, end) infinite;
+}
+
+/* bright white-hot core where the browser supports mixing colours (older ones keep the plain fill above) */
+@supports (background: color-mix(in srgb, red, white)) {
+  .shard-sparks i {
+    --fill: color-mix(in srgb, var(--shard-b) 55%, #fff);
+  }
 }
 
 /* hollow square: only the border shows */
@@ -54,11 +62,11 @@
 .shard-sparks i[data-shape='twin'] {
   box-shadow:
     var(--drop),
-    calc(var(--p) * 1.4) calc(var(--p) * -1.1) 0 calc(var(--p) * -0.25) var(--shard-b),
+    calc(var(--p) * 1.4) calc(var(--p) * -1.1) 0 calc(var(--p) * -0.25) var(--fill),
     var(--glow);
 }
 
-/* appears, shoots up while shrinking, dies out near the top, then rests a moment
+/* appears on the ground, flies straight up while shrinking, fades out near the top, then rests a moment
    (that rest + the random --dur is what makes the timing irregular) */
 @keyframes shard-spark-rise {
   0% {
@@ -70,18 +78,14 @@
     opacity: 1;
   }
 
-  40% {
+  45% {
     opacity: 1;
   }
 
-  78% {
-    opacity: 0;
-    transform: translate(var(--drift, 0), calc(var(--rise, 8rem) * -1)) scale(0.5);
-  }
-
+  80%,
   100% {
     opacity: 0;
-    transform: translate(var(--drift, 0), calc(var(--rise, 8rem) * -1)) scale(0.5);
+    transform: translate(0, calc(var(--rise, 16rem) * -1)) scale(0.5);
   }
 }
 

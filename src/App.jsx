@@ -8,6 +8,7 @@ import ErrorBoundary from './shared/ErrorBoundary'
 import ThemeBackground from './shared/ThemeBackground'
 import TurnPlaceholder from './shared/TurnPlaceholder'
 import './App.css'
+import Unlock3DEffect from './shared/Unlock3DEffect'
 
 const MainPage = lazy(() => import('./pages/MainPage'))
 const GamePage = lazy(() => import('./pages/games/GamePage'))
@@ -78,6 +79,7 @@ function AppContent() {
 
       <ErrorBoundary>
         <ChatOverlay theme={theme} onThemeChange={setTheme} />
+        <Unlock3DEffect />
       </ErrorBoundary>
       <CommentPostReaction />
     </div>
@@ -88,7 +90,7 @@ function App() {
   const [introComplete, setIntroComplete] = useState(false)
   const [introStarted, setIntroStarted] = useState(false)
   const videoRef = useRef(null)
-
+  
   if (introComplete) {
     return (
       <AuthProvider>

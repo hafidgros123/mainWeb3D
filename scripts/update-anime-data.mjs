@@ -3,12 +3,13 @@
 // Run it from the project root (the folder that contains package.json):
 //
 //     node scripts/update-anime-data.mjs                 → full refresh: catalog + seasons + episodes
+//     node scripts/update-anime-data.mjs --count 500     → full refresh with a custom catalog size
 //     node scripts/update-anime-data.mjs --episodes-only  → fast refresh: only latest/next episode info
 //
 // - It needs no API key and no extra packages (Node 18 or newer).
-// - Full refresh: asks AniList for the top 200 most popular non-adult anime, then
+// - Full refresh: asks AniList for the top 500 most popular non-adult anime by default, then
 //   follows prequel/sequel relations to pull in any season that's part of the same
-//   show but wasn't popular enough to be in that top 200 on its own (a new Season 3/4,
+//   show but wasn't popular enough to be in that top 500 on its own (a new Season 3/4,
 //   say), then refreshes episode info for whatever is currently RELEASING.
 // - --episodes-only: skips all of that and only updates latestEpisode / lastAiredAt /
 //   nextEpisode / nextAiringAt for anime already marked RELEASING in the existing file.
@@ -25,14 +26,25 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const API_URL = 'https://graphql.anilist.co'
-const HOW_MANY = 200 // how many of the most popular anime to fetch, full refresh only
 const PER_PAGE = 50 // AniList allows at most 50 per request
 const PAUSE_MS = 2500 // pause between requests (AniList is currently limited to ~30 per minute)
 const MAX_TRIES = 5
 const MAX_SEASON_FILL_ROUNDS = 6 // safety cap on the relation-following loop below
 
-const episodesOnly = process.argv.includes('--episodes-only')
-const outPathArg = process.argv.slice(2).find((arg) => !arg.startsWith('--'))
+const args = process.argv.slice(2)
+const episodesOnly = args.includes('--episodes-only')
+const countFlagIndex = args.indexOf('--count')
+const inlineCountArg = args.find((arg) => arg.startsWith('--count='))
+const countValue = countFlagIndex >= 0
+  ? args[countFlagIndex + 1]
+  : inlineCountArg?.slice('--count='.length)
+const parsedCount = Number.parseInt(countValue ?? '', 10)
+const HOW_MANY = Number.isInteger(parsedCount) && parsedCount > 0 ? parsedCount : 500
+
+const outPathArg = args.find((arg, index) =>
+  !arg.startsWith('--') &&
+  !(countFlagIndex >= 0 && index === countFlagIndex + 1),
+)
 const OUT_FILE = outPathArg
   ? path.resolve(outPathArg)
   : fileURLToPath(new URL('../public/data/anime.json', import.meta.url))

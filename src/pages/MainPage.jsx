@@ -6,6 +6,7 @@ import DiceGamble from '../diceGamble/DiceGamble'
 import Hanger from '../shared/Hanger'
 import PageComments from '../shared/PageComments'
 import { reveal } from '../shared/reveal'
+import { useScramble, useUnlockButtonGlitch } from '../shared/Unlock3DEffect'
 import '../shared/reveal.css'
 import ShardSparks from './ShardSparks'
 import './shardSparks.css'
@@ -75,7 +76,14 @@ function MenuScreen() {
   const centerImageUrlRef = useRef(null)
   const [centerImageUrl, setCenterImageUrl] = useState('/orbit/daway.webp')
   const completedGames = useProgression((state) => state.completedGames)
+
   const threeDUnlocked = useProgression(selectThreeDUnlocked)
+
+  const unlockGlitch = useUnlockButtonGlitch()
+  const threeDLabel = useScramble(
+  threeDUnlocked ? 'Enter 3D environment' : '3D environment locked',
+  { enabled: unlockGlitch, duration: 1100 },
+)
 
   useEffect(() => () => {
     if (centerImageUrlRef.current) URL.revokeObjectURL(centerImageUrlRef.current)
@@ -155,7 +163,7 @@ function MenuScreen() {
 
         <div className="main-feature-links" ref={reveal}>
           <Link
-            className={`three-d-link${threeDUnlocked ? '' : ' locked'}`}
+            className={`three-d-link${threeDUnlocked ? '' : ' locked'}${unlockGlitch ? ' three-d-link--glitch' : ''}`}
             to="/3d"
             viewTransition
             aria-disabled={!threeDUnlocked}
@@ -163,7 +171,7 @@ function MenuScreen() {
               if (!threeDUnlocked) event.preventDefault()
             }}
           >
-            {threeDUnlocked ? 'Enter 3D environment' : '3D environment locked'}
+            {threeDLabel}
           </Link>
           <button
             className={`feature-orbit${centerImageUrl ? ' has-image' : ''}`}
