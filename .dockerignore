@@ -1,5 +1,6 @@
 .git
 .gitignore
+secret
 .env
 .env.*
 !.env.docker.example

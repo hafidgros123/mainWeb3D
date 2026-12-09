@@ -91,7 +91,7 @@ Unknown routes fall back to the main page. Route-level Suspense and
 | `src/animeData/` | Anime source/type helpers |
 | `src/modsData/` | Mod recommendation catalog |
 | `src/three/` | Shared Three.js animation names and type guards |
-| `worker/index.js` | Hono API, auth, CORS, chat, RAG, limits, and account deletion |
+| `worker/index.js` | Hono API, auth, CORS, chat, RAG, and limits |
 | `scripts/` | AniList refresh and FAQ embedding ingestion |
 | `public/` | Static media, themes, anime JSON, dice/gamble assets, GLBs, and Unity builds |
 | `docs/superpowers/` | Dated specs and implementation plans |
@@ -214,9 +214,10 @@ denies or reports an invalid command. Red (`hue: 0`) means denied.
 - Admin rolls are unlimited by server/database behavior.
 - Dice media and ranges live in `src/diceGamble/outcomes.js`.
 - Score `95` calls `grant_gamble_admin`.
-- Scores below `6` open `GambleQuiz.jsx`; a wrong answer or timeout calls
-  `POST /api/delete-account`.
-- `/api/delete-account` is destructive and uses the service role. Treat changes
+- Scores below `6` open `GambleQuiz.jsx`; a wrong answer, timeout or quit calls the
+  Supabase RPC `delete_my_account()` once per quiz (admin -> becomes a normal user and loses the
+  title; normal user -> account deleted; a repeat within 30s of a demotion is ignored).
+- `delete_my_account()` is destructive (SQL lives in Supabase, not in the repo). Treat changes
   to thresholds, quiz consequences, admin grants, or deletion as security work.
 - Chat/dice scores and browser flags are not sufficient backend authorization.
 

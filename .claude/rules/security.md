@@ -22,8 +22,10 @@ This work is Opus territory: delegate to `opus-reviewer` or tell the owner to sw
 - `SUPABASE_SERVICE_ROLE_KEY` and `GEMINI_API_KEY` only in `secret/.env` (local) or Worker secrets. Never in `VITE_*`,
   never in logs, never in a commit. Do not open `secret/.env`.
 - The publishable Supabase key is not authorization for server-only actions.
-- `/api/delete-account` deletes data and Auth users with the service role: any edit needs a written reason in the
-  spec and a manual test with a throwaway account.
+- `delete_my_account()` (Supabase RPC) deletes data and the Auth user, or demotes an admin: any edit needs a written
+  reason in the spec and a manual test with a throwaway account. It is atomic and ignores a repeat within 30s of a demotion.
+- `grant_gamble_admin()` is revoked from signed-in users (it checked nothing). Admins are added by hand in SQL until the
+  server-side roll exists. Every demotion and deletion is written to `public.security_log`. Run `docs/security-checklist.md` before deploys.
 - `grant_gamble_admin` (score 95) and the quiz failure path are the riskiest flows. Do not change thresholds, quiz
   consequences or admin grants without the owner saying so.
 - The chat command `/0`..`/95` is client-side and can be spoofed by anyone with the console. The database must not

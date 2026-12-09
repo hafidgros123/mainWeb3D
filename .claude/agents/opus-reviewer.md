@@ -1,7 +1,7 @@
 ---
 name: opus-reviewer
 description: Careful reviewer and problem solver for hard or risky work in this repo - security and permissions (RLS, admin grants, delete-account, auth/session, CORS, rate limits), schema/RPC/migration design, Worker API and RAG changes, bugs that survived two fix attempts, race conditions, large cross-file refactors, Three.js/GLB or performance problems, and end-to-end review of a finished feature before it goes to main.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

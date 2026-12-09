@@ -256,7 +256,7 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
       </div>
       {userId ? (
         <div className="chat-input">
-          <input value={text} onChange={(event) => setText(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && sendMessage()} placeholder="Type a message..." aria-label="Chat message" disabled={isSending} />
+          <input value={text} maxLength={500} onChange={(event) => setText(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && sendMessage()} placeholder="Type a message..." aria-label="Chat message" disabled={isSending} />
           <button type="button" onClick={sendMessage} disabled={isSending}>{isSending ? '...' : 'Send'}</button>
         </div>
       ) : (

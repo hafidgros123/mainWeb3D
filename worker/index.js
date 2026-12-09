@@ -8,6 +8,8 @@ const app = new Hono()
 
 // --- Fixed settings (same values your config.js used) ---------------------
 const MAX_HISTORY_MESSAGES = 7
+const MAX_MESSAGE_CHARS = 500   // same as the comment box; a longer chat message is refused
+const MAX_HISTORY_CHARS = 1000  // each remembered turn sent to Gemini is cut to this
 const GEMINI_TIMEOUT_MS = 12000
 const EMBEDDING_MODEL = 'gemini-embedding-001'
 const EMBEDDING_DIMENSIONS = 768
@@ -94,6 +96,7 @@ function checkIpLimit(ip) {
   const now = Date.now()
   const windowMs = 15 * 60 * 1000
   const limit = 30
+  if (ipHits.size > 5000) ipHits.clear() // shortcut: crude cap so the Map cannot grow forever; use a Cloudflare rate-limit binding if abuse shows up
   const entry = ipHits.get(ip)
   if (!entry || now - entry.start > windowMs) {
     ipHits.set(ip, { start: now, count: 1 })
@@ -130,6 +133,7 @@ const tools = [
 function buildGenerationConfig(isCommand, modelName = '') {
   const generationConfig = {}
   if (!isCommand) generationConfig.maxOutputTokens = 100
+  else generationConfig.maxOutputTokens = 300 // commands used to have no cap at all
   // Only send a thinking setting the model actually supports
   if (modelName.startsWith('gemini-3')) {
     generationConfig.thinkingConfig = { thinkingLevel: 'minimal' }
@@ -146,7 +150,8 @@ function prepareHistory(history) {
     .slice(-MAX_HISTORY_MESSAGES)
     .map((m) => ({
       role: m?.role === 'assistant' ? 'model' : m?.role,
-      parts: m?.parts ?? [{ text: m?.content ?? m?.text ?? '' }],
+      // text only: the browser must not be able to send other kinds of parts to Gemini
+      parts: [{ text: String(m?.parts?.[0]?.text ?? m?.content ?? m?.text ?? '').slice(0, MAX_HISTORY_CHARS) }],
     }))
     .filter((m) => (m.role === 'user' || m.role === 'model') && m.parts[0]?.text)
   while (trimmed.length > 0 && trimmed[0].role !== 'user') {
@@ -244,67 +249,22 @@ async function logMessage(supabaseAdmin, userId, role, content) {
 
 app.get('/api/health', (c) => c.json({ ok: true }))
 
-app.post('/api/delete-account', requireUser, async (c) => {
-  const supabaseAdmin = c.get('supabaseAdmin')
-  const userId = c.get('user').id
-
-  const { data: adminRow, error: adminError } = await supabaseAdmin
-    .from('admins')
-    .select('user_id')
-    .eq('user_id', userId)
-    .maybeSingle()
-
-  if (adminError) {
-    console.error('Failed to check gamble admin status:', adminError)
-    return c.json({ error: 'Could not check account status.' }, 500)
-  }
-
-  if (adminRow) {
-    const { error: commentsError } = await supabaseAdmin
-      .from('comments')
-      .update({ is_admin: false })
-      .eq('user_id', userId)
-    if (commentsError) {
-      console.error('Failed to remove admin badges:', commentsError)
-      return c.json({ error: 'Could not remove admin status.' }, 500)
-    }
-
-    const { error: adminDeleteError } = await supabaseAdmin
-      .from('admins')
-      .delete()
-      .eq('user_id', userId)
-    if (adminDeleteError) {
-      console.error('Failed to demote gamble admin:', adminDeleteError)
-      return c.json({ error: 'Could not remove admin status.' }, 500)
-    }
-    return c.json({ deleted: false })
-  }
-
-  const { error: commentsError } = await supabaseAdmin.from('comments').delete().eq('user_id', userId)
-  const { error: chatError } = await supabaseAdmin.from('chat_messages').delete().eq('user_id', userId)
-  const { error: profileError } = await supabaseAdmin.from('profiles').delete().eq('id', userId)
-  if (commentsError || chatError || profileError) {
-    console.error('Failed to remove account data:', commentsError || chatError || profileError)
-    return c.json({ error: 'Could not remove account data.' }, 500)
-  }
-
-  const { error: authDeleteError } = await supabaseAdmin.auth.admin.deleteUser(userId)
-  if (authDeleteError) {
-    console.error('Failed to delete Supabase Auth account:', authDeleteError)
-    return c.json({ error: 'Could not delete the Auth account.' }, 500)
-  }
-  return c.json({ deleted: true })
-})
-
 app.post('/api/chat', requireUser, async (c) => {
   const supabaseAdmin = c.get('supabaseAdmin')
   const user = c.get('user')
-  const { message, history = [] } = await c.req.json()
+  let requestBody
+  try {
+    requestBody = await c.req.json()
+  } catch {
+    return c.json({ error: 'invalid request' }, 400)
+  }
+  const { message, history = [] } = requestBody ?? {}
   const apiKey = c.env.GEMINI_API_KEY
   const modelName = c.env.GEMINI_MODEL
 
   if (!apiKey) return c.json({ error: 'GEMINI_API_KEY is not configured' }, 500)
   if (typeof message !== 'string' || !message.trim()) return c.json({ error: 'message is required' }, 400)
+  if (message.length > MAX_MESSAGE_CHARS) return c.json({ error: `Messages can be at most ${MAX_MESSAGE_CHARS} characters.` }, 400)
 
   // Same exemption as your original server.js: a message containing a
   // /command anywhere (not just at the start) skips the per-IP flood guard.

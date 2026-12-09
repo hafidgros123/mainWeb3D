@@ -2,7 +2,7 @@
 services:
   api:
     build:
-      context: .
+      context: ..
       dockerfile: docker/Dockerfile
       target: api
     environment:
@@ -20,7 +20,7 @@ services:
 
   frontend:
     build:
-      context: .
+      context: ..
       dockerfile: docker/Dockerfile
       target: frontend
       args:

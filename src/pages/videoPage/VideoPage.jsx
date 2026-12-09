@@ -18,7 +18,7 @@ function VideoPage() {
     return () => clearTimeout(t)
   }, [isImage])
 
-  const isSafe = src.startsWith('/') && !src.startsWith('//')
+  const isSafe = src.startsWith('/') && !src.startsWith('//') && !src.includes('\\') // browsers read /\ like //
   if (!isSafe) return <Navigate to="/" replace />
 
   return (

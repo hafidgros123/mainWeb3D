@@ -21,5 +21,5 @@ Vault note: `C:\z-Vault\mainWeb3D\Glitch Effect.md`.
 - Every chat command branch in `ChatWindow.jsx` calls `commandFx()`. A new command needs its own call.
 - Keep `OVERLAY_MS` (jsx) equal to the 2.8s in the CSS, and `BUTTON_MS` equal to 3.6s (jsx + CSS + App.css).
 - The overlay disappears if the page navigates to `/watch` (outside the shell). Anything that navigates right after a
-  command must wait `COMMAND_FX_MS` (2900) like `DiceGamble.jsx` does for `/6`..`/95`.
+  command must wait `COMMAND_FX_MS` (2900) like `DiceGamble.jsx` does for `/0`..`/95`.
 - Never block clicks (`pointer-events: none`). The overlay ignores the global reduce-motion rule on purpose.

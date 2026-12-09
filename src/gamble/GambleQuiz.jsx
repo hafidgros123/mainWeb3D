@@ -1,6 +1,5 @@
 import { createPortal } from 'react-dom'
-import axios from 'axios'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { GAMBLE_QUESTIONS, getRandomGambleQuestion } from './questions'
 import './GambleQuiz.css'
@@ -20,37 +19,36 @@ function GambleQuiz({ onClose }) {
   const currentQuestion = question.stages ? question.stages[stage] : question
   const isLastStage = !question.stages || stage === question.stages.length - 1
 
+  const failedRef = useRef(false) // one quiz = one consequence, however many times a fail is triggered
+
   const failAccount = useCallback(async (reason) => {
-    if (submitting) return
+    if (failedRef.current) return
+    failedRef.current = true
     setSubmitting(true)
     setStatus(`${reason} Checking account status...`)
     const { data: { session } } = await supabase.auth.getSession()
     if (!session) {
       setStatus('Your session expired. Please sign in again.')
-      setSubmitting(false)
+      window.setTimeout(onClose, 2200)
       return
     }
-    let accountDeleted
-    try {
-      const response = await axios.post('/api/delete-account', {}, {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-        timeout: 30000,
-      })
-      accountDeleted = response.data.deleted
-    } catch (error) {
-      console.error('Failed to delete account after a failed gamble quiz:', error)
-      setStatus('Account deletion failed.')
-      setSubmitting(false)
+    // The database decides: admin -> becomes a normal user (false), normal user -> account deleted (true)
+    const { data: accountDeleted, error } = await supabase.rpc('delete_my_account')
+    if (error) {
+      console.error('Failed to apply the failed gamble quiz:', error)
+      setStatus('Something went wrong. Nothing was changed.')
+      window.setTimeout(onClose, 2200)
       return
     }
     if (accountDeleted === false) {
+      window.dispatchEvent(new Event('admin-changed')) // AuthProvider asks the database again
       setStatus('Your admin status was removed. Your account was not deleted.')
       window.setTimeout(onClose, 2200)
       return
     }
     await supabase.auth.signOut()
     onClose()
-  }, [submitting, onClose])
+  }, [onClose])
 
   useEffect(() => {
     if (submitting || successVisible || question.unlimitedTime) return undefined

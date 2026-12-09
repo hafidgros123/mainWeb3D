@@ -23,6 +23,6 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY wrangler.toml ./
 COPY worker ./worker
-COPY src/three/animations.js ./src/three/animations.js
+COPY src/three/animations.ts ./src/three/animations.ts
 EXPOSE 3001
 CMD ["npx", "wrangler", "dev", "--ip", "0.0.0.0", "--port", "3001"]

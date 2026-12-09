@@ -12,7 +12,7 @@ import './DiceGamble.css'
 
 const DICE_COUNT = 5
 const THROW_MS = 800         // how long the throw animation plays (milliseconds)
-const DAILY_ROLLS = 10       // rolls per day for everybody except admins (admins are unlimited). The day changes at midnight UTC.
+const DAILY_ROLLS = 5        // rolls per day for everybody except admins (admins are unlimited). The day changes at midnight UTC. Keep equal to the 5 in the Supabase functions consume_dice_roll / dice_rolls_left.
 const GUEST_ROLLS_KEY = 'diceGambleDailyRolls' // signed-out visitors: counted in this browser (signed-in people are counted by the database)
 const RESULT_PAUSE_MS = 600  // how long the total stays visible before the video page opens (0 = instantly)
 const COMMAND_FX_MS = 2900    // /0 to /95 chat command: wait this long so the glitch overlay (2.8s) can finish first
@@ -166,7 +166,7 @@ function DiceGamble() {
       const { error } = await supabase.rpc('grant_gamble_admin')
       if (error) {
         console.error('Failed to grant gamble admin status:', error)
-        setAccountNotice('The admin reward could not be applied. Run the gamble SQL migration first.')
+        setAccountNotice('The admin reward is switched off for now.')
         return
       }
       setAccountNotice('You reached 95. youre now a gambling master and have been granted admin status. delete comments and you choose youre own title')
@@ -176,7 +176,9 @@ function DiceGamble() {
   useEffect(() => {
     const handleCommandScore = (event) => {
       const score = event.detail?.score
-      void processScore(score)
+      // 0-5 opens the quiz: wait for the glitch overlay to finish, or the quiz covers it
+      if (score < 6) window.setTimeout(() => { if (mountedRef.current) void processScore(score) }, COMMAND_FX_MS)
+      else void processScore(score)
 
       if (!Number.isInteger(score) || score < 6 || score > 95) return
       const outcome = findOutcome(score)

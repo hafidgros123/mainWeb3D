@@ -16,7 +16,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // null = still checking, true / false = known. Asked to the database (public.is_admin), never decided here.
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null)
   const expirySignOutTimerRef = useRef<number | undefined>(undefined)
+  const [adminCheck, setAdminCheck] = useState(0) // bump = ask the database about admin again
   const userId = session?.user?.id ?? null
+
+  // a failed gamble can remove admin: GambleQuiz fires this so the page does not keep showing admin powers
+  useEffect(() => {
+    const refresh = () => setAdminCheck((n) => n + 1)
+    window.addEventListener('admin-changed', refresh)
+    return () => window.removeEventListener('admin-changed', refresh)
+  }, [])
 
   useEffect(() => {
     if (!userId) {
@@ -31,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAdmin(!error && data === true)
     })
     return () => { cancelled = true }
-  }, [userId])
+  }, [userId, adminCheck])
 
   useEffect(() => {
     const lifecycle = { active: true }
