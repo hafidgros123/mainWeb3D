@@ -11,12 +11,12 @@ function VideoPage() {
 
   const goHome = () => navigate('/', { replace: true })
 
-  // images never "end", so send the player back after 5 seconds
+  // images never "end", so send the player back after 1 second
   useEffect(() => {
     if (!isImage) return
-    const t = setTimeout(goHome, 1000)
+    const t = setTimeout(() => navigate('/', { replace: true }), 1000)
     return () => clearTimeout(t)
-  }, [isImage])
+  }, [isImage, navigate])
 
   const isSafe = src.startsWith('/') && !src.startsWith('//') && !src.includes('\\') // browsers read /\ like //
   if (!isSafe) return <Navigate to="/" replace />

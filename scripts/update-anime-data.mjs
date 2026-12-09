@@ -165,7 +165,7 @@ function cleanText(input, maxLength = 1500) {
     .replace(/\r/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
-  text = text.replace(/\s*[(\[](?:Source|Written by)[^)\]]*[)\]]\s*$/i, '').trim()
+  text = text.replace(/\s*[([](?:Source|Written by)[^)\]]*[)\]]\s*$/i, '').trim()
   if (text.length > maxLength) text = `${text.slice(0, maxLength).trimEnd()}…`
   return text
 }
