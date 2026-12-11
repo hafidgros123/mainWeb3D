@@ -1,0 +1,70 @@
+name: Update anime data
+
+# Refreshes public/data/anime.json from AniList with scripts/update-anime-data.mjs
+# and pushes the change to the dev branch (the branch the live site follows).
+#   every 4 hours  : --episodes-only (fast)
+#   every Monday   : full refresh
+#   by hand        : Actions tab -> Update anime data -> Run workflow
+# NOTE: GitHub only runs the schedule from the DEFAULT branch (main), so this file
+# must also be on main before the timers start. "Run workflow" by hand works from dev.
+
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+    - cron: '43 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'episodes-only (fast) or full (slow)'
+        type: choice
+        options:
+          - episodes-only
+          - full
+        default: episodes-only
+
+permissions:
+  contents: write
+
+concurrency:
+  group: anime-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pick mode
+        id: mode
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$SCHEDULE" = "43 3 * * 1" ] || [ "$MODE" = "full" ]; then
+            echo "args=" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=--episodes-only" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Refresh the data
+        run: node scripts/update-anime-data.mjs ${{ steps.mode.outputs.args }}
+
+      - name: Commit and push if it changed
+        run: |
+          if [ -z "$(git status --porcelain public/data/anime.json)" ]; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/anime.json
+          git commit -m "chore(anime): refresh anime data"
+          git push origin HEAD:dev

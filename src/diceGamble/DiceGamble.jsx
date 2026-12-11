@@ -126,25 +126,26 @@ function DiceGamble() {
     return () => { cancelled = true }
   }, [authReady, userId, isAdmin])
 
-  // uses up one of today's rolls; false = none left today
+  // uses up one of today's rolls. Returns { allowed, total }:
+  // total = the number the DATABASE rolled for a signed-in person (null for admins and visitors, who roll here)
   const takeRoll = async () => {
-    if (isAdmin === true) return true // admins: unlimited
+    if (isAdmin === true) return { allowed: true, total: null } // admins: unlimited
     if (userId) {
       const { data, error } = await supabase.rpc('consume_dice_roll')
       const row = Array.isArray(data) ? data[0] : data
       if (error || !row) {
         console.error('Could not count the roll:', error)
         setAccountNotice('Could not count your roll. Please try again in a moment.')
-        return false
+        return { allowed: false, total: null }
       }
       setRollsLeft(row.rolls_left)
       if (!row.allowed) setAccountNotice('No rolls left today. They come back tomorrow.')
-      return row.allowed === true
+      return { allowed: row.allowed === true, total: Number.isInteger(row.total) ? row.total : null }
     }
     const guest = takeGuestRoll()
     setRollsLeft(guest.left)
     if (!guest.allowed) setAccountNotice('No rolls left today. They come back tomorrow.')
-    return guest.allowed
+    return { allowed: guest.allowed, total: null }
   }
 
   const processScore = useCallback(async (score) => {
@@ -162,14 +163,20 @@ function DiceGamble() {
       return
     }
 
-    if (score === 95) {
-      const { error } = await supabase.rpc('grant_gamble_admin')
+    if (score === 94 || score === 95) {
+      // the database checks that it really rolled this number for you a moment ago; chat commands never qualify
+      const { data: granted, error } = await supabase.rpc('grant_gamble_admin')
       if (error) {
         console.error('Failed to grant gamble admin status:', error)
-        setAccountNotice('The admin reward is switched off for now.')
+        setAccountNotice('The admin reward could not be applied. Please try again.')
         return
       }
-      setAccountNotice('You reached 95. youre now a gambling master and have been granted admin status. delete comments and you choose youre own title')
+      if (granted !== true) {
+        setAccountNotice('No admin reward: it only counts after a real roll.')
+        return
+      }
+      window.dispatchEvent(new Event('admin-changed')) // AuthProvider asks the database again
+      setAccountNotice(`You reached ${score}. youre now a gambling master and have been granted admin status. delete comments and you choose youre own title`)
     }
   }, [])
 
@@ -204,30 +211,35 @@ function DiceGamble() {
 
     setChecking(true)
     setAccountNotice('')
-    const allowed = await takeRoll()
+    const roll = await takeRoll()
     if (!mountedRef.current) return
     setChecking(false)
-    if (!allowed) return
+    if (!roll.allowed) return
 
     // TEST ONLY: open the site with ?roll=27 to force a total of 27. It does nothing in the real (built) site.
     const param = new URLSearchParams(window.location.search).get('roll')
     const forced = import.meta.env.DEV && param !== null && Number.isFinite(Number(param)) ? Number(param) : undefined
 
-    // roll, and quietly re-roll while the total is still on cooldown (not done for the ?roll= test hook)
-    const cooldown = loadCooldown()
-    const rollNumber = cooldown.rollCount + 1
-    let result = rollDiceEven(DICE_COUNT, forced) // the result is decided now, the animation only reveals it
-    if (forced === undefined) {
-      for (let attempt = 0; attempt < 200 && isBlocked(sumOf(result), cooldown, rollNumber); attempt++) {
-        result = rollDiceEven(DICE_COUNT)
+    // Signed-in people: the DATABASE already picked the total (and its 10-roll no-repeat rule); we only draw it.
+    // Admins and visitors: roll here, and quietly re-roll while the total is still on cooldown (not done for the ?roll= test hook).
+    let result
+    if (roll.total !== null) {
+      result = rollDiceEven(DICE_COUNT, roll.total)
+    } else {
+      const cooldown = loadCooldown()
+      const rollNumber = cooldown.rollCount + 1
+      result = rollDiceEven(DICE_COUNT, forced) // the result is decided now, the animation only reveals it
+      if (forced === undefined) {
+        for (let attempt = 0; attempt < 200 && isBlocked(sumOf(result), cooldown, rollNumber); attempt++) {
+          result = rollDiceEven(DICE_COUNT)
+        }
       }
+      // remember it now (before any waiting) so it is saved even if the page changes
+      cooldown.rollCount = rollNumber
+      cooldown.last[cooldownKey(sumOf(result))] = rollNumber
+      saveCooldown(cooldown)
     }
     const rolledTotal = sumOf(result)
-
-    // remember it now (before any waiting) so it is saved even if the page changes
-    cooldown.rollCount = rollNumber
-    cooldown.last[cooldownKey(rolledTotal)] = rollNumber
-    saveCooldown(cooldown)
 
     const animationUrl = newThrowUrl() // a fresh URL, so the animation always starts from the beginning
     setThrowSrc(animationUrl)

@@ -24,9 +24,11 @@ This work is Opus territory: delegate to `opus-reviewer` or tell the owner to sw
 - The publishable Supabase key is not authorization for server-only actions.
 - `delete_my_account()` (Supabase RPC) deletes data and the Auth user, or demotes an admin: any edit needs a written
   reason in the spec and a manual test with a throwaway account. It is atomic and ignores a repeat within 30s of a demotion.
-- `grant_gamble_admin()` is revoked from signed-in users (it checked nothing). Admins are added by hand in SQL until the
-  server-side roll exists. Every demotion and deletion is written to `public.security_log`. Run `docs/security-checklist.md` before deploys.
-- `grant_gamble_admin` (score 95) and the quiz failure path are the riskiest flows. Do not change thresholds, quiz
+- `consume_dice_roll()` rolls the dice IN THE DATABASE for signed-in non-admins (total 5..100, never one of the last 10
+  totals) and remembers it. `grant_gamble_admin()` gives admin only if the database itself rolled 94 or 95 for that user in
+  the last 2 minutes, and the roll is used up. Chat commands and console tricks can never grant admin. Every demotion,
+  deletion and grant is written to `public.security_log`. Run `docs/security-checklist.md` before deploys.
+- `grant_gamble_admin` (totals 94-95) and the quiz failure path are the riskiest flows. Do not change thresholds, quiz
   consequences or admin grants without the owner saying so.
 - The chat command `/0`..`/95` is client-side and can be spoofed by anyone with the console. The database must not
   hand out rewards from a client-supplied score alone. Flag it, do not widen it.

@@ -119,10 +119,11 @@ use `dice_rolls_left` and `consume_dice_roll`; signed-out guests use a
 browser-local daily counter. Admins are unlimited.
 
 Result ranges and media are configured in `src/diceGamble/outcomes.js`. A low
-result opens `GambleQuiz.jsx`, whose wrong answer or timeout calls the
-`/api/delete-account` route. That route uses the Supabase service role and
-demotes/removes admin state or deletes account data as implemented in
-`worker/index.js`.
+result opens `GambleQuiz.jsx`, whose wrong answer or timeout calls the Supabase
+RPC `delete_my_account()` once per quiz. The database decides: an admin becomes a
+normal user (title and admin badges removed), a normal user's account is deleted,
+and a repeat call within 30 seconds of a demotion is ignored. Each event is written
+to `public.security_log`.
 
 ### 3D gallery
 
@@ -340,10 +341,11 @@ Limits:
   Postgres-backed per-user limit
 - the IP map resets when an isolate is recycled
 
-### `POST /api/delete-account`
+### Account deletion
 
-Requires authentication. It removes comments/chat/profile data and the Auth
-account for ordinary users, or removes admin state for an existing admin.
+There is no Worker route for this any more. The browser calls the Supabase RPC
+`delete_my_account()` (signed-in users only), which deletes the account or demotes
+an admin in one atomic step. See the gamble section above.
 
 ## Scripts and content utilities
 

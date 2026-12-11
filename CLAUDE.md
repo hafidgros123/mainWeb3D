@@ -213,7 +213,8 @@ denies or reports an invalid command. Red (`hue: 0`) means denied.
 - Signed-out users get a UTC browser-local daily limit.
 - Admin rolls are unlimited by server/database behavior.
 - Dice media and ranges live in `src/diceGamble/outcomes.js`.
-- Score `95` calls `grant_gamble_admin`.
+- A real roll of `94` or `95` calls `grant_gamble_admin`; the database only agrees if it rolled that number itself
+  for the user in the last 2 minutes (the roll happens in `consume_dice_roll`). Chat commands never grant admin.
 - Scores below `6` open `GambleQuiz.jsx`; a wrong answer, timeout or quit calls the
   Supabase RPC `delete_my_account()` once per quiz (admin -> becomes a normal user and loses the
   title; normal user -> account deleted; a repeat within 30s of a demotion is ignored).
