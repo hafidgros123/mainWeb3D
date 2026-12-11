@@ -1,154 +1,181 @@
-# CLAUDE.md - EllenBot Animated Link 3D
+# EllenBot Animated Link 3D
 
-This repository is a React 19/Vite 8 single-page app with Supabase authentication
-and data services, a Hono API in a Cloudflare Worker, Gemini streaming chat and
-RAG, a Three.js 3D gallery, Unity WebGL games, and browser-local progression.
+## Purpose
 
-Read `README.md` before broad or unfamiliar changes. Read only the `.claude/rules/`
-files whose `paths:` match the files you edit; the project-specific exceptions
-are more important than generic React or Supabase conventions.
+This is a React 19 + Vite 8 single-page app for a personal game/anime/3D site.
+The current features are:
 
-## Repository and deployment
+- Supabase email/password, OAuth, profiles, comments, chat history, limits, and account operations
+- React Router routes for games, anime, models, profiles, mods, and standalone media
+- Gemini chat through a Hono Cloudflare Worker, with streamed NDJSON and FAQ RAG
+- Zustand browser progression, 3D animation, and anime-favorite state
+- Three.js GLB viewers
+- Unity WebGL iframe pages
+- A five-die gamble with signed-in RPC roll decisions and account consequences
 
-- GitHub: `github.com/hafidgros123/mainWeb3D`
-- Work on branch `dev`. `main` and `dev` share the app build, but the production
-  Vercel domain `nomnomjaws.vercel.app` serves `dev`.
-- Do not merge to `main` or push/deploy unless the owner explicitly asks.
-- Obsidian project vault: `C:\z-Vault\mainWeb3D\`; project hub:
-  `C:\z-Vault\mainWeb3D\mainWeb3D.md`.
-- `.claude/README.md` is the index for project rules, subagents, and commands.
-- Vite runs on port `5173`. The Worker runs locally on port `3001`.
-- Vite proxies `/api` to `http://localhost:3001`.
-- Vercel rewrites `/api/:path*` to the deployed Worker and all other routes to
-  `index.html`.
-- The app is SPA-routed; preserve direct URL and reload behavior for every route.
+Start with [README.md](./README.md), then inspect the implementation path for the
+area being changed. Use the scoped [.claude/rules/](./.claude/rules/) files.
 
-## Architecture
+## Repo state and editing rules
+
+- The normal working branch is `dev`; do not merge or push to `main`.
+- Inspect `git status` before editing. Preserve unrelated work; the existing
+  `.github/bot/` directory is an example of unrelated work.
+- Make the smallest complete change and preserve existing route reloads and
+  browser behavior.
+- New reusable code should be TypeScript. Existing `.jsx` files can remain JSX.
+- Put reusable content in data modules:
+  [src/gamesData/gameDefinitions.ts](./src/gamesData/gameDefinitions.ts),
+  [src/modsData/modList.ts](./src/modsData/modList.ts),
+  [src/pages/3d envir/modelData.js](./src/pages/3d%20envir/modelData.js),
+  and [public/data/anime.json](./public/data/anime.json).
+- Never open, print, edit, log, or commit `secret/.env`.
+- Never put `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, or an account
+  deletion/admin secret in browser code or a `VITE_*` variable.
+- No database migrations are stored here. Give the owner exact SQL for Supabase
+  when RLS, tables, policies, or RPCs change; then keep frontend/Worker assumptions
+  synchronized.
+
+## Stack and commands
 
 ```text
-Browser
-  React/Vite SPA
-  AuthProvider -> Supabase Auth/Postgres/Storage
-  Zustand stores -> localStorage or in-memory tab state
-  React Router routes
-  /api requests -> Vite proxy or Vercel rewrite
-
-Cloudflare Worker (Hono)
-  JWT validation -> Supabase Auth
-  service-role Supabase client
-  Gemini chat/model tools
-  Gemini embeddings -> Postgres match_kb_chunks RPC
-
-Supabase
-  Auth, profiles, comments, chat_messages, admins, kb_chunks, RPC functions
-  public avatars storage bucket
+React 19.3 / React Router 7.18
+Vite 8.3 / TypeScript 7
+Zustand 5
+Three.js 0.187
+Supabase JS 2.119
+Hono 4 / Cloudflare Wrangler 4
+Google Generative AI SDK
+Oxlint
 ```
 
-The browser may access public Supabase configuration and the publishable key.
-It must never contain or receive a Supabase service-role key or Gemini API key.
-Server-only authorization and data mutation belong in Supabase policies/RPCs or
-`worker/index.js`, never in React state or route checks.
+```powershell
+npm install
+npm run dev         # Vite, http://localhost:5173
+npm run server      # Wrangler, http://localhost:3001
+npm run lint
+npm run typecheck
+npm run build
+npm run preview
+```
 
-## Entry points and route shell
+Vite reads environment variables from `envDir: "secret"` and proxies `/api` to
+the local Worker. [vite.config.js](./vite.config.js) also allows dev-tunnel hosts.
+[vercel.json](./vercel.json) rewrites `/api/:path*` to the deployed Worker and all
+other routes to `index.html`.
 
-- `src/main.jsx`: React root and `BrowserRouter`.
-- `src/App.jsx`: intro video, `AuthProvider`, route shell, lazy routes, global
-  overlays, and `/watch` bypass behavior.
-- `src/App.css` and `src/index.css`: global shell and page styling.
-- `/watch` is intentionally rendered outside the normal `.app-shell`. It has no
-  header, chat, theme background, or glitch overlay.
+## Entry and navigation map
 
-Lazy route map:
+| Area | Read/edit |
+| --- | --- |
+| App shell, intro, lazy routes | [src/App.jsx](./src/App.jsx), [src/main.jsx](./src/main.jsx) |
+| Auth state | [src/auth/AuthProvider.tsx](./src/auth/AuthProvider.tsx), [src/auth/AuthContext.ts](./src/auth/AuthContext.ts) |
+| Supabase/Auth clients | [src/lib/supabaseClient.ts](./src/lib/supabaseClient.ts), [src/lib/auth.ts](./src/lib/auth.ts) |
+| Gemini browser client | [src/lib/gemini.ts](./src/lib/gemini.ts) |
+| Zustand stores | [src/store/](./src/store/) |
+| Route pages | [src/pages/](./src/pages/) |
+| Chat/sign-in/comment overlays | [src/componentsOverlay/](./src/componentsOverlay/) |
+| Shared comments/theme/loading/Hanger | [src/shared/](./src/shared/) |
+| Dice/gamble | [src/diceGamble/](./src/diceGamble/), [src/gamble/](./src/gamble/) |
+| Worker API | [worker/index.js](./worker/index.js), [wrangler.toml](./wrangler.toml) |
+| Static generation tools | [scripts/update-anime-data.mjs](./scripts/update-anime-data.mjs), [scripts/ingest_faq.js](./scripts/ingest_faq.js) |
+
+## App shell and routes
+
+[src/App.jsx](./src/App.jsx) renders the intro until it is skipped/finished.
+After the intro it wraps [src/auth/AuthProvider.tsx](./src/auth/AuthProvider.tsx)
+around the app. Route pages are lazy-loaded.
 
 | Route | Implementation |
 | --- | --- |
-| `/` | `src/pages/MainPage.jsx` |
-| `/games/:gameId` | `src/pages/games/GamePage.jsx` |
-| `/3d` | `src/pages/3d envir/ThreeDPage.jsx` |
-| `/3d/:modelId` | `src/pages/3d envir/ThreeDModelPage.jsx` |
-| `/anime` | `src/pages/anime/AnimeUpdatesPage.jsx` |
-| `/anime/:id` | `src/pages/anime/AnimeInfoPage.jsx` |
-| `/profile` | `src/pages/profile/ProfilePage.jsx` |
-| `/mods` | `src/pages/mods/ModsPage.tsx` |
-| `/watch` | `src/pages/videoPage/VideoPage.jsx` |
+| `/` | [src/pages/MainPage.jsx](./src/pages/MainPage.jsx) |
+| `/games/:gameId` | [src/pages/games/GamePage.jsx](./src/pages/games/GamePage.jsx) |
+| `/3d` | [src/pages/3d envir/ThreeDPage.jsx](./src/pages/3d%20envir/ThreeDPage.jsx) |
+| `/3d/:modelId` | [src/pages/3d envir/ThreeDModelPage.jsx](./src/pages/3d%20envir/ThreeDModelPage.jsx) |
+| `/anime` | [src/pages/anime/AnimeUpdatesPage.jsx](./src/pages/anime/AnimeUpdatesPage.jsx) |
+| `/anime/:id` | [src/pages/anime/AnimeInfoPage.jsx](./src/pages/anime/AnimeInfoPage.jsx) |
+| `/profile` | [src/pages/profile/ProfilePage.jsx](./src/pages/profile/ProfilePage.jsx) |
+| `/mods` | [src/pages/mods/ModsPage.tsx](./src/pages/mods/ModsPage.tsx) |
+| `/watch?src=<same-origin-path>&type=video\|image&forced=1` | [src/pages/videoPage/VideoPage.jsx](./src/pages/videoPage/VideoPage.jsx) |
 
-Unknown routes fall back to the main page. Route-level Suspense and
-`ErrorBoundary` behavior should remain consistent across new routes.
-
-## Source map
-
-| Path | Responsibility |
-| --- | --- |
-| `src/auth/` | Supabase session context, 48-hour validation window, refresh/lifecycle handling |
-| `src/lib/` | Supabase client, browser auth, avatar, Gemini API, and dice helpers |
-| `src/store/` | Zustand progression, scene handoff, and anime favorites stores |
-| `src/pages/` | Route-level UI; keep reusable logic in shared modules |
-| `src/componentsOverlay/` | Chat, sign-in, sign-in success, comments reaction, and random-image overlays |
-| `src/shared/` | Reusable comments, themes, hanging UI, placeholders, errors, reveals, and glitch effect |
-| `src/gamesData/` | Unity/game catalog and game IDs |
-| `src/diceGamble/` | Dice client, outcomes, and day/roll handling |
-| `src/gamble/` | Gamble quiz questions and consequences |
-| `src/animeData/` | Anime source/type helpers |
-| `src/modsData/` | Mod recommendation catalog |
-| `src/three/` | Shared Three.js animation names and type guards |
-| `worker/index.js` | Hono API, auth, CORS, chat, RAG, and limits |
-| `scripts/` | AniList refresh and FAQ embedding ingestion |
-| `public/` | Static media, themes, anime JSON, dice/gamble assets, GLBs, and Unity builds |
-| `docs/superpowers/` | Dated specs and implementation plans |
-
-Prefer content in data modules under `src/*Data/` or generated files under
-`public/data/`, not hard-coded in route components. New shared code should be
-TypeScript. Existing mixed `.js/.jsx/.ts/.tsx` code should only be converted when
-the task is intentionally a migration or needs types to prevent a bug.
+Unknown routes render the main page. `/watch` is intentionally outside the normal
+shell: it has no AuthProvider, header, chat, theme, comments, or glitch overlay.
+Keep that route standalone and restrict `src` to same-origin absolute paths.
 
 ## State ownership
 
-Zustand state in `src/store/` is intentionally split by lifetime:
+### Progression
 
-- `progressionStore.ts`
-  - persists `completedGames` and `secretThemeUnlocked` in `localStorage`
-  - keeps `sessionUnlocked` as in-memory/tab state
-  - derives 3D and secret-theme unlocks from completed games
-- `sceneStore.ts`
-  - transfers a chat-selected animation to the active 3D viewer
-  - is ephemeral; use `pendingAnimation`, trigger, and clear as one handoff
-- `favoritesStore.ts`
-  - stores anime favorites in the `ellen-anime-favorites` browser key
-  - validates stored entries because browser storage is untrusted
+[src/store/progressionStore.ts](./src/store/progressionStore.ts) persists this
+browser's:
 
-Do not interpret these browser unlock flags as account authorization. Protected
-API actions and account state must be enforced by Supabase or the Worker.
+- `completedGames` in `localStorage` key `ellen-progression`
+- `secretThemeUnlocked`
+- `sessionUnlocked` only for the current tab/session
 
-## Authentication and profiles
+`selectThreeDUnlocked` is true for `sessionUnlocked` or for any completed game.
+The store is UX/progression state; it is not account authorization.
 
-`src/auth/AuthProvider.tsx` owns the application session state:
+Finishing a game requires [src/pages/games/GamePage.jsx](./src/pages/games/GamePage.jsx)
+to validate both `event.origin === window.location.origin` and
+`event.source === iframe.contentWindow` before calling `completeGame`.
 
-- restores Supabase sessions and validates the user with `auth.getUser()`
-- signs out sessions older than 48 hours
-- exposes `session`, `user`, `authReady`, and `isAdmin`
-- asks the public `is_admin` RPC for admin state
-- subscribes to Supabase auth changes and refreshes state periodically
+Completing all three game IDs is represented by `selectSecretThemeUnlocked`,
+but no current UI uses that selector automatically. `/theme` calls
+`unlockSecretTheme` directly.
 
-Use `useAuth`/`AuthContext` for UI state. Use `supabase.rpc()` or Supabase
-policies/RPCs for authorization-sensitive operations. Profile fields are
-`username`, `description`, `avatar_url`, and optional admin-only `title`.
-Avatar uploads are PNG/JPG/WebP, public under `avatars`, and currently limited
-to 2 MB in the browser.
+### Scene and animation
 
-## Supabase data conventions
+[src/store/sceneStore.ts](./src/store/sceneStore.ts) stores one pending
+`AnimationName` selected by chat. Valid names in
+[src/three/animations.ts](./src/three/animations.ts) are `idle`, `dance`, `wave`,
+`jump`, and `sit`.
 
-Shared tables and conventions used across the app:
+Current implementation gap: ChatWindow writes `pendingAnimation`, but
+[ModelViewer.jsx](./src/pages/3d%20envir/ModelViewer.jsx) does not currently
+subscribe to or play clips from that store. Do not describe chat animation as
+working until that viewer connection and GLB clip playback exist.
 
-- `profiles`: public profile data; keyed by auth user ID
-- `comments`: app comments; `section_id` identifies the surface
-- `chat_messages`: signed-in chat history
-- `admins`: database-backed admin state
-- `kb_chunks`: FAQ content and 768-dimensional embeddings
-- `dice_rolls_left` / `consume_dice_roll`: signed-in dice limits
-- RPCs: `is_admin`, `dice_rolls_left`, `consume_dice_roll`,
-  `grant_gamble_admin`, `consume_chat_message_limit`, `match_kb_chunks`
+### Other state
 
-`comments.section_id` must remain stable:
+[src/store/favoritesStore.ts](./src/store/favoritesStore.ts) stores anime IDs
+only in `ellen-anime-favorites`, newest first. It validates persisted entries
+and keeps unknown IDs as data IDs rather than fetching or storing metadata.
+
+[src/auth/AuthProvider.tsx](./src/auth/AuthProvider.tsx) restores and validates
+the Supabase session, expires it after 48 hours, checks every 5 minutes, and
+queries `is_admin` through the database.
+
+## Supabase and auth
+
+Supabase is created in [src/lib/supabaseClient.ts](./src/lib/supabaseClient.ts)
+with persistent sessions and auto-refresh. [src/auth/AuthProvider.tsx](./src/auth/AuthProvider.tsx)
+owns `session`, `user`, `authReady`, and `isAdmin`.
+
+Expected data:
+
+```text
+profiles
+comments
+chat_messages
+admins
+kb_documents
+kb_chunks
+```
+
+Expected RPCs used by the app:
+
+```text
+is_admin
+dice_rolls_left
+consume_dice_roll
+grant_gamble_admin
+consume_chat_message_limit
+delete_my_account
+match_kb_chunks
+```
+
+Stable comment `section_id` values:
 
 | Surface | Value |
 | --- | --- |
@@ -157,87 +184,135 @@ Shared tables and conventions used across the app:
 | Anime | `anime-<AniList id>` |
 | 3D model | `model:<model id>` |
 
-There are no SQL migrations in this repository. Database/RLS/RPC changes require
-the owner to run the exact SQL in Supabase. State the required SQL explicitly
-and keep frontend and Worker assumptions synchronized.
+[src/shared/PageComments.tsx](./src/shared/PageComments.tsx) sends only
+`section_id` and `body`. Database defaults/triggers/policies/RPC behavior must
+set `user_id`, author snapshots, and admin status. UI deletion checks are only
+UX; database RLS must enforce owner/admin deletion.
 
-## Chat and command behavior
+Profile pictures must be PNG/JPG/WebP and at most 2 MB. Avatar URLs are
+sanitized in [src/lib/avatar.ts](./src/lib/avatar.ts); only the public Supabase
+avatar bucket or same-origin `/` URLs are accepted.
 
-`src/componentsOverlay/chat/ChatWindow.jsx` is the command front end:
+## Chat and Worker
 
-- signed-in users load and can clear the latest 50 chat turns
-- normal text goes through `src/lib/gemini.ts` to `POST /api/chat`
-- command-like messages are handled locally and are not stored in
-  `chat_messages`
-- `/theme` unlocks the secret theme
-- `/unlock3d` unlocks 3D for the current tab/session
-- `/0` through `/95` dispatches a gamble score event
-- `/idle`, `/dance`, `/wave`, `/jump`, `/sit` require 3D progression and
-  hand off through `sceneStore`
+[src/componentsOverlay/chat/ChatWindow.jsx](./src/componentsOverlay/chat/ChatWindow.jsx)
+loads the newest 50 `chat_messages` for the signed-in user and clears history
+through Supabase RLS.
 
-The Worker strips recognized slash commands for Gemini, uses up to seven history
-turns, streams NDJSON frames (`token`, `done`, `error`), and optionally retrieves
-RAG context through `match_kb_chunks`. Gemini tool `playAnimation` uses
-`src/three/animations.ts`; the exact exported names must match Worker declarations
-and GLB clip names.
+[src/lib/gemini.ts](./src/lib/gemini.ts) sends the signed-in access token,
+message, and last 10 browser history entries to `/api/chat`. The Worker returns
+NDJSON events: `token`, `done`, and `error`.
 
-Every chat command branch should call `commandFx()` unless the branch deliberately
-denies or reports an invalid command. Red (`hue: 0`) means denied.
+[worker/index.js](./worker/index.js):
 
-## 3D, games, and media invariants
+- validates Supabase bearer tokens with the service-role Supabase client
+- rejects messages longer than 500 characters
+- sends at most 7 prepared history turns and 1000 characters per turn to Gemini
+- uses normal-message output cap 100 tokens and command output cap 300
+- applies a 30-request/15-minute isolate IP map to normal chat
+- applies `consume_chat_message_limit(p_user_id)` for every allowed request,
+  including commands
+- exempts slash-containing messages from the IP map
+- retrieves up to 4 FAQ chunks at threshold `0.3` using 768-dimensional
+  `gemini-embedding-001` embeddings
+- only stores ordinary messages, not slash commands, in `chat_messages`
+- supports the Gemini `playAnimation` tool for the five shared animation names
 
-- `/3d` is gated in the browser. Completing any game unlocks `/3d`;
-  completing all three unlocks the secret theme.
-- `/unlock3d` is session-only and is not authorization.
-- Game catalog entries live in `src/gamesData/gameDefinitions.ts`.
-- Unity builds live at `public/unity/<game-id>/index.html`.
-- Game completion messages must verify both `event.origin` and `event.source`
-  against the expected iframe before updating progression.
-- Model catalog entries live in `src/pages/3d envir/modelData.js`; GLBs live in
-  `public/models/`.
-- `ModelViewer.jsx` loads GLBs with Three.js, supports orbit controls, and must
-  preserve visibility/tab-hidden rendering pauses.
-- `/watch?src=<same-origin-path>&type=video|image&forced=1` is a full-screen
-  media route. `src` must remain a same-origin absolute path.
-- The glitch overlay is mounted once by `App.jsx` and rendered through a portal
-  to `document.body`. It is timing-sensitive and must stay outside the route
-  transform. `/watch` destroys the normal overlay, so navigation after a command
-  waits about `2900 ms` before changing route.
-- Keep `OVERLAY_MS` in JSX aligned with the 2.8-second CSS animation.
-- `Unlock3DEffect` must not block clicks and must not be removed by the global
-  reduce-motion rule.
+The browser recognizes slash commands locally. Current command behavior:
 
-## Dice, gamble, and account deletion
+- `/theme`: unlock the secret theme and dispatch the glitch effect
+- `/unlock3d`: unlock 3D for the tab session
+- `/0` through `/95`: dispatch `gamble-score`
+- `/idle`, `/dance`, `/wave`, `/jump`, `/sit`: trigger only if 3D is unlocked
+- unknown/locked commands: show denied or fallback UI and dispatch the relevant
+  effect
 
-- Signed-in dice limits come from Supabase RPCs.
-- Signed-out users get a UTC browser-local daily limit.
-- Admin rolls are unlimited by server/database behavior.
-- Dice media and ranges live in `src/diceGamble/outcomes.js`.
-- A real roll of `94` or `95` calls `grant_gamble_admin`; the database only agrees if it rolled that number itself
-  for the user in the last 2 minutes (the roll happens in `consume_dice_roll`). Chat commands never grant admin.
-- Scores below `6` open `GambleQuiz.jsx`; a wrong answer, timeout or quit calls the
-  Supabase RPC `delete_my_account()` once per quiz (admin -> becomes a normal user and loses the
-  title; normal user -> account deleted; a repeat within 30s of a demotion is ignored).
-- `delete_my_account()` is destructive (SQL lives in Supabase, not in the repo). Treat changes
-  to thresholds, quiz consequences, admin grants, or deletion as security work.
-- Chat/dice scores and browser flags are not sufficient backend authorization.
+Every command branch should call `commandFx()` unless it deliberately denies
+or reports an invalid command. Red is `{ hue: 0 }`.
 
-## Anime and static content
+When a command navigates to `/watch`, wait 2900 ms after dispatching the glitch
+effect. The overlay timing constants must remain aligned:
 
-- Anime catalog data is `public/data/anime.json`.
-- Refresh it with `node scripts/update-anime-data.mjs` or the project's npm
-  equivalent if added.
-- Seasons use `seasonGroupId`; a group generally has one catalog card and an
-  anime detail page with linked season tabs.
-- Favorites are browser-only and persisted in `ellen-anime-favorites`.
-- AniList scripts and FAQ ingestion require their own environment credentials;
-  never add secrets to source or static data.
+- overlay: 2800 ms
+- button: 3600 ms
+- `/watch` command delay: 2900 ms
 
-## Environment and secrets
+The one global effect is in [src/shared/Unlock3DEffect.jsx](./src/shared/Unlock3DEffect.jsx)
+and mounted once in [src/App.jsx](./src/App.jsx). It is portaled to `document.body`
+and must keep `pointer-events: none`.
 
-Create `secret/.env` locally. Vite reads `envDir: 'secret'`.
+## Dice and gamble
 
-Browser variables:
+[src/diceGamble/DiceGamble.jsx](./src/diceGamble/DiceGamble.jsx):
+
+- signed-out visitors use UTC-day key `diceGambleDailyRolls` in localStorage
+- signed-in non-admins use `dice_rolls_left` and `consume_dice_roll`
+- admins are unlimited
+- five dice cover totals 5-100
+- browser guests/admins roll locally; signed-in non-admin totals come from the database
+- browser cooldown mode remembers exact totals for 10 rolls
+- `/0`-`/95` is a spoofable display command, not a server reward mechanism
+- outcome ranges and media are in [src/diceGamble/outcomes.js](./src/diceGamble/outcomes.js)
+- `?roll=27` forces a local test total only in Vite development mode
+
+[src/gamble/GambleQuiz.jsx](./src/gamble/GambleQuiz.jsx) opens for totals below 6.
+Wrong answers, timeout, or quitting call `delete_my_account()` once per quiz.
+The RPC decides whether to demote an admin or delete a normal account.
+
+Do not weaken or bypass these database consequences in UI code.
+
+## 3D and media
+
+- model catalog: [src/pages/3d envir/modelData.js](./src/pages/3d%20envir/modelData.js)
+- GLB files: [public/models/](./public/models/)
+- thumbnails: optional `thumbnail` property in model data
+- current GLB: `public/models/smoll_ellen.glb`
+- Three.js loader: [src/pages/3d envir/ModelViewer.jsx](./src/pages/3d%20envir/ModelViewer.jsx)
+- loader and orbit controls pause rendering when hidden or outside the viewport
+
+The `/3d` catalog is gated by `selectThreeDUnlocked`. The direct
+`/3d/:modelId` page does not currently re-check that selector, so preserve this
+distinction unless the route-level access behavior is deliberately changed.
+
+Use same-origin absolute media URLs for `/watch`. `/watch` rejects paths that
+are not `/...`, contain `\\`, or start with `//`. Forced videos disable normal
+pause/close behavior and images return home after 1 second.
+
+## Games and Unity
+
+Definitions live in [src/gamesData/gameDefinitions.ts](./src/gamesData/gameDefinitions.ts).
+Unity builds belong at `public/unity/<game-id>/index.html`.
+
+[src/pages/games/GamePage.jsx](./src/pages/games/GamePage.jsx) detects builds only
+when the HTML contains `createUnityInstance`. It accepts completion posts shaped
+as `{ type: 'game-complete' }` only after origin and iframe source validation.
+
+## Anime
+
+[src/animeData/animeSource.js](./src/animeData/animeSource.js) is the only loader
+for [public/data/anime.json](./public/data/anime.json). It normalizes data,
+collapses seasons with `seasonGroupId`, and exposes seasons oldest first.
+
+The catalog supports title/alt-title search and 20-item paging. Favorites are
+browser-local and are not Supabase-synchronized.
+
+Refresh data:
+
+```powershell
+node scripts/update-anime-data.mjs
+node scripts/update-anime-data.mjs --count 500
+node scripts/update-anime-data.mjs --episodes-only
+```
+
+FAQ vectors:
+
+```powershell
+node scripts/ingest_faq.js
+```
+
+## Environment
+
+Browser-safe variables:
 
 ```env
 VITE_SUPABASE_URL=
@@ -255,30 +330,25 @@ GEMINI_MODEL=
 ALLOWED_ORIGIN=http://localhost:5173
 ```
 
-Never read, print, log, commit, or rename `secret/.env`. Never place
-`SUPABASE_SERVICE_ROLE_KEY` or `GEMINI_API_KEY` in a `VITE_*` variable.
-Prefer Worker secrets in Wrangler for deployed server credentials.
+Set deployed server values with Wrangler secrets, not `VITE_*` or source files.
 
-## Change workflow
+## Scoped rules
 
-1. Inspect the existing implementation and matching scoped rule before editing.
-2. Determine whether the change is UI, state, auth/database, Worker, Three.js,
-   or static data; keep the data and authorization layer out of UI components.
-3. Use the smallest complete change. Do not add abstractions or dependencies
-   unless they remove a real recurring problem.
-4. New behavior should update directly related documentation/spec files.
-5. Use the existing names and conventions before introducing aliases or renames.
-6. Frontend behavior should still work for signed-out users unless the feature
-   explicitly requires authentication.
-7. Keep route, comment, chat, game, dice, animation, and `/watch` invariants intact.
+Before editing, load the matching rule:
 
-For database/RLS/RPC, auth/session, delete-account, CORS, rate-limit, or gamble
-security changes, this is Opus-level work. Tell the owner to switch to Opus or
-use `opus-reviewer` before editing. Do not weaken server-side authorization.
+- [.claude/rules/security.md](./.claude/rules/security.md): Worker, auth,
+  Supabase, profile, comments, gamble/dice, CORS, account deletion
+- [.claude/rules/glitch-effect.md](./.claude/rules/glitch-effect.md): chat,
+  `App.jsx`, Unlock3DEffect, and `/watch` navigation
+- [.claude/rules/workflow.md](./.claude/rules/workflow.md): validation and finish steps
+- [.claude/rules/model-delegation.md](./.claude/rules/model-delegation.md): agent split
+
+Security and database changes require a slow review and an exact SQL handoff.
+No SQL migration directory exists in this repository.
 
 ## Validation
 
-There is no test runner in the project. Run the complete relevant checks:
+Run all relevant checks:
 
 ```powershell
 npm run lint
@@ -286,28 +356,23 @@ npm run typecheck
 npm run build
 ```
 
-Also perform a manual browser check for changed behavior:
+There is no test runner. Manually verify behavior touched by the change:
 
-- intro/skip and `/watch`
-- signed-out, sign-in, profile, and auth expiration
-- route navigation and direct loads
-- chat commands and saved chat history
-- comments and admin actions
-- game completion and 3D unlock
-- 3D model loading, animation, visibility, and orbit controls
-- anime search/favorites/detail
-- dice limits and destructive quiz consequences when relevant
-
-Report real command results and any browser or deployment check that was not run.
-Do not claim success from lint alone.
+- direct routes, lazy loading, unknown routes, intro, skip, `/watch`
+- signed-out/signed-in auth, OAuth, confirmation, profile/avatar
+- comments, live profile joins, and delete permissions
+- chat history, streaming, limits, command branches, and animation behavior
+- game completion origin/source checks and 3D unlock
+- model loading, GLB clipping, orbit controls, and viewport visibility
+- anime search, season tabs, favorites, and comment sections
+- dice limits, media outcomes, and destructive quiz consequences
 
 ## Finish
 
-Before finishing a repository task:
-
-1. Run lint, typecheck, and build.
-2. Update directly related docs/specs.
-3. Update the Obsidian vault note for the affected feature; add a new linked
-   note for a new feature.
-4. Commit and push to `dev` if git/GitHub access allows.
-5. State exactly what changed, which files changed, and what was not verified.
+1. Confirm the branch and review `git status`.
+2. Run lint, typecheck, and build. Report real output.
+3. Update README/specs/docs only if behavior changed.
+4. Update `C:\z-Vault\mainWeb3D\` when the feature or workflow changed.
+5. Commit and push `dev` if GitHub access is available. Do not merge or deploy.
+6. Final response: summarize changes, list changed files, and state what was
+   not browser/deployment verified.
